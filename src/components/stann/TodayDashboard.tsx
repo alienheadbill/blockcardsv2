@@ -11,6 +11,7 @@ import { positionLabel } from "../MenuList";
 import { useProfile } from "../useProfile";
 import { Banner } from "../ui";
 import { useServiceSteps, type StepInfo } from "./ServiceFlow";
+import { PrepWhileCounting } from "./CountPanels";
 import { checkService } from "@/lib/helper";
 
 /** Suggestions for [from, from+span) including day-ahead pulls for the day after. */
@@ -93,6 +94,9 @@ export function TodayDashboard() {
       )}
 
       <ServiceCommand state={state} date={today} meal={meal} now={now} />
+
+      {/* Your prep list lives here too — the same list as the Prep tab and the Count screen. */}
+      <PrepWhileCounting date={today} meal={meal} />
 
       <Ahead state={state} from={addDays(today, 1)} meals={profile.meals} />
     </div>

@@ -2,7 +2,7 @@
   "name": "Kitchen Blockcards",
   "short_name": "Blockcards",
   "description": "Meal counts, prep lists, rotating menus and recipes.",
-  "start_url": "./",
+  "start_url": "./?launch=app",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

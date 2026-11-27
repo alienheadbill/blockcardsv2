@@ -60,6 +60,9 @@
 | Measurement converter (all pages, per ingredient) | ✅ |
 | Offline (all pages after first visit) | ✅ static build |
 | Backup / restore / undo restore, storage meter | ✅ |
-| Install to home screen (PNG icons) | ✅ (not verified on a real iPhone) |
+| Install to home screen (PNG icons); icon opens last workspace | ✅ (not verified on a real iPhone) |
+| Prep list on the Today screen | ✅ |
+| Copy / paste all data between Safari and the Home Screen app; persistent-storage request; Safari note on iPhone | ✅ |
+| Home Screen widget | ⛔ not possible for web apps on iOS (needs a native App Store app) |
 | Multi-device sync, logins | ⬜ needs a server; not in the public demo |
 | AI features | ⬜ optional, after core reliability |

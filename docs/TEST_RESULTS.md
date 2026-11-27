@@ -4,6 +4,16 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-11-27 — Prep on Today, Home Screen launch, copy/paste data
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **120 passed** |
+| E2E server build | ✅ 9 passed, 1 skipped (static-only) — new: prep list on Today, `?launch=app` reopens last workspace, data copied from one browser context and pasted into a separate one (separate storage, like Safari vs Home Screen app), garbage paste refused |
+| E2E static build | ✅ **10 passed** |
+
+Not verifiable here: real iOS Home Screen storage separation and `navigator.storage.persist()` on a real iPhone.
+
 ## 2026-11-19 — Separate texture meals; no diet check on requests
 
 | Suite | Result |

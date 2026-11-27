@@ -17,6 +17,13 @@ export interface HelperNote {
   href?: string;
 }
 
+/** "16:45" → "4:45 PM" */
+export function clock(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const hr = (h ?? 0) % 12 || 12;
+  return `${hr}:${String(m ?? 0).padStart(2, "0")} ${(h ?? 0) < 12 ? "AM" : "PM"}`;
+}
+
 const minutesOf = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);
@@ -97,7 +104,7 @@ export function checkService(state: AppState, date: ISODate, meal: MealService, 
   if (isToday) {
     // getting close to service
     if (nowMin >= serveMin - 60 && nowMin < serveMin + 30 && (!session || session.status !== "complete"))
-      notes.push({ id: "late-count", level: "warn", text: `${MEAL_LABELS[meal]} serves at ${d.settings.servingTimes[meal]} — the count isn't finished.`, href: `/stann/counts${q}` });
+      notes.push({ id: "late-count", level: "warn", text: `${MEAL_LABELS[meal]} serves at ${clock(d.settings.servingTimes[meal])} — the count isn't finished.`, href: `/stann/counts${q}` });
     const open = d.prep.filter((t) => P.visible(t) && t.date === date && !t.done && (!t.meal || t.meal === meal));
     if (nowMin >= serveMin - 30 && nowMin < serveMin + 30 && open.length)
       notes.push({ id: "late-prep", level: "info", text: `${open.length} prep task(s) still open before ${label}.`, href: `/stann/prep${q}` });

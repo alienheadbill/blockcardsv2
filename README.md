@@ -53,6 +53,17 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## On the iPhone Home Screen
+
+- Add the app with Safari → Share → **Add to Home Screen**. The icon opens straight to the workspace you used last,
+  and **Today** shows your prep list (same list as the Prep tab and the Count screen) with the menu for today,
+  tomorrow and the day after.
+- **The Home Screen app and Safari keep separate copies of your data** (an iPhone rule for web apps), and Safari
+  can clear its copy after 7 days without a visit. Use the Home Screen app. To move data over: **Copy my data**
+  (Reports → Backup & restore, or the note shown in Safari) → open the Home Screen app → Reports → **Paste my data**.
+- The app asks the phone to keep its data (persistent storage) where supported.
+- A live Home Screen *widget* isn't possible for a web app on iPhone; that would need an App Store app.
+
 ## Made-ahead prep
 
 Add something for a later day from the Prep list card (e.g. tomorrow's pizza) and tick it done: that day's

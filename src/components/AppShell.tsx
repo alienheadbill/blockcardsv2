@@ -8,6 +8,7 @@ import { localToday } from "@/lib/dates";
 import { WORKSPACES, type WorkspaceId } from "@/lib/workspaces";
 import { ConverterSheet } from "./Converter";
 import { ProfileSheet } from "./ProfileSheet";
+import { SafariNote } from "./DataTransfer";
 import { useProfile } from "./useProfile";
 import { Icon } from "./Icon";
 import { Banner, Hydrated, Toasts } from "./ui";
@@ -134,6 +135,7 @@ export function AppShell({ ws, children }: { ws: WorkspaceId; children: ReactNod
         <Hydrated>
           <ConverterSheet open={converting} onClose={() => setConverting(false)} />
           <ProfileSheet ws={ws} open={profilesOpen} onClose={() => setProfilesOpen(false)} />
+          <SafariNote />
           {warning && (
             <div className="mb-3">
               <Banner tone="danger">{warning}</Banner>

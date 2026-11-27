@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as C from "@/lib/counting";
 import { addDays } from "@/lib/dates";
-import { checkService } from "@/lib/helper";
+import { checkService, clock } from "@/lib/helper";
 import { FALL_WINTER } from "@/lib/menu/fallWinter";
 import * as P from "@/lib/prep";
 import { initialState } from "@/lib/state/model";
@@ -107,6 +107,13 @@ describe("kitchen helper", () => {
     });
     return s;
   }
+
+  it("shows times the way a cook reads them", () => {
+    expect(clock("16:45")).toBe("4:45 PM");
+    expect(clock("07:30")).toBe("7:30 AM");
+    expect(clock("12:00")).toBe("12:00 PM");
+    expect(clock("00:15")).toBe("12:15 AM");
+  });
 
   it("is quiet when everything looks right", () => {
     expect(checkService(counted(40), D, "dinner", at(10), D)).toEqual([]);

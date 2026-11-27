@@ -6,6 +6,7 @@ import * as ops from "@/lib/state/ops";
 import { getState, lastReplace, replaceState, resetDemo, storageStats, undoLastReplace, useAppState } from "@/lib/state/store";
 import { WORKSPACES, type WorkspaceId } from "@/lib/workspaces";
 import { Icon } from "./Icon";
+import { copyAllData, PasteDataSheet } from "./DataTransfer";
 import { act, Badge, Banner, Button, Card, downloadFile, Empty, Field, inputCls, Sheet, toast } from "./ui";
 
 export function InventoryList({ ws, title = "Inventory", showCost = false }: { ws: WorkspaceId; title?: string; showCost?: boolean }) {
@@ -219,6 +220,7 @@ export function BackupPanel({ ws }: { ws: WorkspaceId }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [undoInfo, setUndoInfo] = useState(() => lastReplace());
+  const [pasting, setPasting] = useState(false);
   const [stats] = useState(() => storageStats());
   const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   const onFile = async (file: File) => {
@@ -279,6 +281,12 @@ export function BackupPanel({ ws }: { ws: WorkspaceId }) {
         <Button variant="outline" onClick={() => downloadFile(`blockcards-all-${stamp()}.json`, JSON.stringify(exportFull(getState()), null, 2))}>
           Download all workspaces
         </Button>
+        <Button variant="outline" onClick={() => void copyAllData()}>
+          Copy my data
+        </Button>
+        <Button variant="outline" onClick={() => setPasting(true)}>
+          Paste my data
+        </Button>
         <Button variant="outline" onClick={() => fileRef.current?.click()}>
           Restore from file…
         </Button>
@@ -313,6 +321,16 @@ export function BackupPanel({ ws }: { ws: WorkspaceId }) {
           <Banner tone="danger">{error}</Banner>
         </div>
       )}
+      <p className="mt-3 text-xs text-muted">
+        Moving to the Home Screen app on iPhone? Its data is separate from Safari&apos;s. Tap “Copy my data” in one, then “Paste my data” in the other.
+      </p>
+      <PasteDataSheet
+        open={pasting}
+        onClose={() => {
+          setPasting(false);
+          setUndoInfo(lastReplace());
+        }}
+      />
     </Card>
   );
 }

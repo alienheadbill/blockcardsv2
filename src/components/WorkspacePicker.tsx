@@ -1,12 +1,19 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getState } from "@/lib/state/store";
 import { WORKSPACE_IDS, WORKSPACES, type WorkspaceId } from "@/lib/workspaces";
 
 export function WorkspacePicker() {
   const [last, setLast] = useState<WorkspaceId | null>(null);
-  useEffect(() => setLast(getState().activeWorkspace), []);
+  const router = useRouter();
+  useEffect(() => {
+    const ws = getState().activeWorkspace;
+    setLast(ws);
+    // Opened from the Home Screen icon: go straight back to the workspace you were in.
+    if (ws && new URLSearchParams(window.location.search).get("launch") === "app") router.replace(WORKSPACES[ws].base);
+  }, [router]);
   return (
     <main className="mx-auto max-w-xl px-4 py-8" data-ws="stann" style={{ paddingTop: "max(2rem, env(safe-area-inset-top))" }}>
       <h1 className="text-3xl font-extrabold tracking-tight text-[#1b2a4a]">Kitchen Blockcards</h1>
