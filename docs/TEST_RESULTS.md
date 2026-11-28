@@ -4,6 +4,17 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-11-28 — "Get the app" page
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ 120 passed |
+| E2E server build | ✅ 11 passed, 1 skipped (static-only) — new: install page (iPhone steps, QR image loads, copy link), Android user agent sees Android steps first |
+| E2E static build | ✅ **12 passed** |
+| `npm audit` | ✅ 0 vulnerabilities (new dev-only dependency `qrcode@1.5.4`, used at build time to make the QR image) |
+
+Not verifiable here: the real Android Chrome install prompt and the iPhone Share sheet.
+
 ## 2026-11-27 — Prep on Today, Home Screen launch, copy/paste data
 
 | Suite | Result |

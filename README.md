@@ -53,6 +53,19 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## Getting the app (iPhone & Android)
+
+Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the
+start screen). It shows the right steps for their phone, a QR code to scan, and Share / Copy link buttons.
+iPhone: Safari → Share → Add to Home Screen. Android: an **Install** button (Chrome), or ⋮ → Install app.
+No App Store, free, updates itself. Each phone keeps its own data.
+
+If the app ever moves to a different address, regenerate the QR code: `node scripts/make-qr.mjs <new install URL>`.
+
+We deliberately don't use "enterprise certificate" installs (Settings → VPN & Device Management → Trust): they're
+only allowed for a company's own staff, and Apple revokes certificates used to hand apps to the public — the app
+would stop opening on everyone's phone at once.
+
 ## On the iPhone Home Screen
 
 - Add the app with Safari → Share → **Add to Home Screen**. The icon opens straight to the workspace you used last,

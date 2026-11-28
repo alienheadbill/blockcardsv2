@@ -107,6 +107,9 @@ export function SafariNote() {
         tap <strong>Copy my data</strong> here, open the Home Screen app → Reports → <strong>Paste my data</strong>.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
+        <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/install/`} className="inline-flex min-h-10 items-center rounded-xl border-2 border-line bg-surface px-3 text-sm font-semibold">
+          How to add it
+        </a>
         <Button size="sm" onClick={() => void copyAllData()}>
           Copy my data
         </Button>

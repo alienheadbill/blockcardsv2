@@ -45,7 +45,13 @@ export function WorkspacePicker() {
           );
         })}
       </ul>
-      <p className="mt-8 rounded-xl border border-[#cfd6e3] bg-white p-3 text-sm text-[#4a5568]">
+      <Link
+        href="/install"
+        className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-[#b8901f] bg-[#f6eccc] px-4 text-lg font-bold text-[#1b2a4a]"
+      >
+        📲 Get the app on your phone · share with coworkers
+      </Link>
+      <p className="mt-6 rounded-xl border border-[#cfd6e3] bg-white p-3 text-sm text-[#4a5568]">
         <strong className="text-[#0d1626]">Demo mode.</strong> Data stays on this device and uses fictional room numbers only. Do not enter real resident
         names or health information. Facility mode requires an approved, secured server deployment.
       </p>
