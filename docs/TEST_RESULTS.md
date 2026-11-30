@@ -4,16 +4,6 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
-## 2026-11-30 — AI recipe import
-
-| Suite | Result |
-|---|---|
-| Unit tests | ✅ **126 passed** (new: AI answer → draft validation, missing-recipe reason, broken answers refused, link validation, schema/prompt rules) |
-| E2E server build | ✅ 14 passed, 1 skipped (static-only) — new: full import with Anthropic's API mocked (request contents and headers, `pause_turn` resume, review-before-save, source link, key excluded from "Copy my data"), no-recipe page, rejected key |
-| E2E static build | ✅ **15 passed** (the CSP allows the API call) |
-
-**Not tested:** a live call to the Anthropic API (no key in this environment). The first real import is the live check.
-
 ## 2026-11-28 — "Get the app" page
 
 | Suite | Result |
