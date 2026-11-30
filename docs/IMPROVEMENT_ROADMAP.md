@@ -45,6 +45,11 @@ Status: ✅ done · 🟡 partial · ⬜ planned · ⛔ blocked
 | Made-ahead prep with next-step suggestions; covered tasks hidden | ✅ | `lib/prep.ts` `madeAhead`, `togglePrepInList`, `pendingSuggestions` |
 | Kitchen helper checks | ✅ | `lib/helper.ts`, `stann/CountPanels.tsx` `HelperStrip`, Today |
 
+### AI recipe import ✅ (2026-11-30)
+
+The cook asked for it: paste a link → Claude fetches and rewrites the recipe → draft reviewed in the editor. Uses the
+cook's own key (`lib/ai/recipeImport.ts`, `components/ImportRecipe.tsx`).
+
 ### Optional AI assistant (decision needed)
 
 A chat-style assistant (e.g. Claude) could review a count or prep list in plain language. Trade-offs:
