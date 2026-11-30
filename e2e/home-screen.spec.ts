@@ -45,19 +45,3 @@ test("prep list on Today, Home Screen icon reopens the workspace, data moves bet
   await expect(home.getByText(/isn't valid JSON/)).toBeVisible();
   await other.close();
 });
-
-test("time clock link adds a Clock in / out button that only opens the link", async ({ page }) => {
-  await page.goto("/stann");
-  await expect(page.getByRole("link", { name: /Clock in \/ out/ })).toHaveCount(0);
-  await page.goto("/stann/reports");
-  const field = page.getByRole("textbox", { name: "Time clock link" });
-  await field.fill("javascript:alert(1)");
-  await page.getByRole("button", { name: "Save time clock link" }).click();
-  await expect(page.getByText("Use a link that starts with https://")).toBeVisible();
-  await field.fill("https://example.com/timeclock");
-  await page.getByRole("button", { name: "Save time clock link" }).click();
-  await page.goto("/stann");
-  const btn = page.getByRole("link", { name: /Clock in \/ out/ });
-  await expect(btn).toHaveAttribute("href", "https://example.com/timeclock");
-  await expect(btn).toHaveAttribute("target", "_blank");
-});

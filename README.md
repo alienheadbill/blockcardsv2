@@ -53,13 +53,6 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
-## Clock in / out shortcut (UKG)
-
-Reports → Kitchen settings → **Time clock link (UKG)**: paste the https link you use to clock in. Today then shows a
-**🕒 Clock in / out** button that opens it. The app never clocks anyone in and never stores a login; the link is
-kept on that phone only. A real UKG connection (punching from inside the app) would need the employer's UKG
-administrator to approve and set up API access, and a secure server — not something the public demo can do.
-
 ## Getting the app (iPhone & Android)
 
 Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the

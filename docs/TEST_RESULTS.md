@@ -4,14 +4,6 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
-## 2026-11-30 — Time clock shortcut
-
-| Suite | Result |
-|---|---|
-| Unit tests | ✅ 120 passed |
-| E2E server build | ✅ 12 passed, 1 skipped (static-only) — new: time clock link (rejects non-https such as `javascript:`, button opens the link in a new tab) |
-| E2E static build | ✅ **13 passed** |
-
 ## 2026-11-28 — "Get the app" page
 
 | Suite | Result |

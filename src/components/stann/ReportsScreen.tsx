@@ -191,7 +191,6 @@ function Settings() {
           <input type="checkbox" className="h-6 w-6" checked={settings.showTallyMarks} onChange={(e) => save({ showTallyMarks: e.target.checked })} />
           <span className="font-semibold">Show tally marks on count panels</span>
         </label>
-        <TimeClockField value={settings.timeClockUrl ?? ""} onSave={(url) => save({ timeClockUrl: url })} />
         <label className="flex items-center gap-3">
           <input type="checkbox" className="h-6 w-6" checked={settings.requestDietCheck ?? false} onChange={(e) => save({ requestDietCheck: e.target.checked })} />
           <span className="font-semibold">Diet-check special requests (adds a “Diet checked” step)</span>
@@ -242,36 +241,6 @@ function UnitsField({ units, onSave }: { units: string[]; onSave: (u: string[]) 
           Save
         </Button>
       </div>
-    </Field>
-  );
-}
-
-/** Link to the employer's time clock (UKG etc.). Stored on this phone only. */
-function TimeClockField({ value, onSave }: { value: string; onSave: (url: string) => boolean }) {
-  const [text, setText] = useState(value);
-  const [error, setError] = useState("");
-  return (
-    <Field
-      label="Time clock link (UKG)"
-      hint="Paste the address you open to clock in (from your UKG app's sharing or your browser). Adds a “Clock in / out” button on Today that opens it — the app never clocks you in itself or stores your login."
-    >
-      <div className="flex gap-2">
-        <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="https://…" inputMode="url" autoComplete="off" aria-label="Time clock link" />
-        <Button
-          variant="outline"
-          aria-label={text.trim() ? "Save time clock link" : "Clear time clock link"}
-          disabled={text.trim() === value}
-          onClick={() => {
-            const t = text.trim();
-            if (t && !/^https:\/\/[^\s]+$/i.test(t)) return setError("Use a link that starts with https://");
-            setError("");
-            onSave(t);
-          }}
-        >
-          {text.trim() ? "Save" : "Clear"}
-        </Button>
-      </div>
-      {error && <span className="mt-1 block text-sm font-semibold text-danger">{error}</span>}
     </Field>
   );
 }
