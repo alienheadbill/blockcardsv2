@@ -4,6 +4,17 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-11-30 — Paste a recipe (free) replaces the AI import
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **124 passed** (new: a realistic website copy sorted into a card — title, servings, times, 11 ingredients incl. ⅓/½ fractions, sections, cans, "to taste", 5 steps, equipment, allergens, make-ahead note; tricky lines: sticks of butter, ranges, T vs t, fl oz, grams, eggs, no-amount lines; no-headings guess with warnings; non-recipes refused) |
+| E2E server build | ✅ 13 passed, 1 skipped (static-only) — new: paste → check → save, source link, allergens shown, **no request leaves the device**; non-recipe text explained |
+| E2E static build | ✅ **14 passed** |
+
+The AI recipe import (Anthropic API, cook's own key) was reverted at the cook's request: no SDK dependency, no
+`api.anthropic.com` in the CSP, and any key saved during that time is deleted on the next app start.
+
 ## 2026-11-28 — "Get the app" page
 
 | Suite | Result |

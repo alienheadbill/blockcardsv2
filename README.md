@@ -53,6 +53,15 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## Paste a recipe (free, no AI)
+
+Recipes → **📋 Paste a recipe**. On the recipe website, copy the recipe (title through the last step — the site's
+Print view is cleanest), paste it, and tap **Sort it into a card**. The app — on the phone, with no AI, internet or
+cost — finds the title, servings, times, ingredients (amounts and units: fractions like ½, "1 stick butter", "4–5 cups",
+"(14.5 oz) can", "to taste"), "For the sauce:" sections and numbered steps, and fills in equipment, allergens to verify
+and a temperature check for meat/eggs. The draft opens in the editor to check, then Save; it scales like any recipe and
+keeps the optional source link. It doesn't rewrite the wording of the steps.
+
 ## Getting the app (iPhone & Android)
 
 Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the
