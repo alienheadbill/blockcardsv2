@@ -16,16 +16,6 @@ under "Before real resident data" is done and signed off by the facility.
 - [x] Failed saves show **"Not saved!"** in the header instead of failing silently.
 - [x] `npm audit` reports 0 known vulnerabilities at release time (postcss pinned via `overrides`).
 
-### AI recipe import (demo)
-
-- [x] Uses the cook's own Anthropic API key, kept in one localStorage entry on that device; excluded from app state,
-      backups and copy/paste transfer (e2e-tested).
-- [x] Only the recipe link (and the page Anthropic fetches) is sent; no kitchen or resident data.
-- [x] CSP `connect-src` allows exactly `https://api.anthropic.com` in addition to same-origin.
-- [x] AI output is validated (structured JSON schema + client checks) and only ever becomes a *draft* the cook reviews.
-- [ ] Before facility mode: AI calls must go through the facility's server with an organization key, not a key on a phone,
-      and be reviewed under the facility's vendor/BAA process.
-
 ## Before real resident data (facility mode)
 
 **Governance**

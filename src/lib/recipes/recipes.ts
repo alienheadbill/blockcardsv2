@@ -36,8 +36,6 @@ export interface Recipe {
   facilityApproved: boolean;
   /** Optional cost per portion pieces used by the food-truck workspace. */
   costPerBatch?: number;
-  /** Set when the recipe was rewritten by AI from a web page — the cook checks it before trusting it. */
-  importedFrom?: { url: string; at: string; by: "ai" };
   versions: RecipeVersion[];
   updatedAt: string;
 }

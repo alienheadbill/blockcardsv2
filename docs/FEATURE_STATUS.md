@@ -66,5 +66,4 @@
 | "Get the app" page: iPhone/Android steps, Android Install button, QR code, share/copy link | ✅ |
 | Home Screen widget | ⛔ not possible for web apps on iOS (needs a native App Store app) |
 | Multi-device sync, logins | ⬜ needs a server; not in the public demo |
-| AI recipe import from a link (Claude, cook's own API key, draft reviewed before saving) | ✅ (verified with a mocked API; not run against the live API here) |
-| Other AI features | ⬜ |
+| AI features | ⬜ optional, after core reliability |

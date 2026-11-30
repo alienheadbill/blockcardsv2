@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { makeRecipe, scaleRecipe, searchRecipes, type Recipe } from "@/lib/recipes/recipes";
 import { ALL_UNITS, type UnitMode } from "@/lib/recipes/units";
 import { ConverterSheet, type ConvertPreset } from "./Converter";
-import { ImportSheet } from "./ImportRecipe";
 import * as ops from "@/lib/state/ops";
 import { useAppState } from "@/lib/state/store";
 import type { WorkspaceId } from "@/lib/workspaces";
@@ -19,7 +18,6 @@ export function RecipeLibrary({ ws, defaultPortions, showCost = false }: { ws: W
   const [editing, setEditing] = useState<Recipe | "new" | null>(null);
   const openId = params.get("r");
   const open = openId ? recipes.find((r) => r.id === openId) : undefined;
-  const [importing, setImporting] = useState(false);
   const results = useMemo(() => searchRecipes(recipes, q), [recipes, q]);
   const go = (id: string | null) => router.push(id ? `${pathname}?r=${id}` : pathname, { scroll: true });
 
@@ -31,17 +29,6 @@ export function RecipeLibrary({ ws, defaultPortions, showCost = false }: { ws: W
         <input type="search" className={inputCls} placeholder="Search recipes or ingredients" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search recipes" />
         <Button onClick={() => setEditing("new")}>+ New</Button>
       </div>
-      <Button variant="outline" className="w-full" onClick={() => setImporting(true)}>
-        🔗 Import a recipe from a link
-      </Button>
-      <ImportSheet
-        open={importing}
-        onClose={() => setImporting(false)}
-        onImported={(draft) => {
-          setImporting(false);
-          setEditing(draft);
-        }}
-      />
       {results.length === 0 ? (
         <Empty>{recipes.length ? "No recipes match." : "No recipes yet — add your first one."}</Empty>
       ) : (
@@ -106,15 +93,6 @@ function RecipeDetail({
           {recipe.category} · base yield {recipe.yieldPortions} × {recipe.portionSize} · active {recipe.activeMinutes} min · total {recipe.totalMinutes} min
           {recipe.versions.length > 0 && ` · revision ${recipe.versions.length + 1}`}
         </p>
-        {recipe.importedFrom && /^https?:\/\//i.test(recipe.importedFrom.url) && (
-          <p className="mt-2 text-sm text-muted">
-            Imported with AI from{" "}
-            <a href={recipe.importedFrom.url} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-primary underline">
-              {new URL(recipe.importedFrom.url).hostname}
-            </a>{" "}
-            — check it against the original.
-          </p>
-        )}
         {recipe.source === "starter" && (
           <div className="mt-2">
             <Banner>Starter reference recipe — not a facility-approved production recipe. Use your facility&apos;s approved version where required.</Banner>
@@ -277,18 +255,14 @@ export function parseIngredients(text: string): [number, string, string, string?
 }
 
 function RecipeEditor({ ws, recipe, open, onClose, showCost }: { ws: WorkspaceId; recipe: Recipe | null; open: boolean; onClose: () => void; showCost: boolean }) {
-  const recipes = useAppState((s) => s.workspaces[ws].recipes);
-  // an AI-imported draft isn't saved yet: it opens as a new recipe, pre-filled
-  const isNew = !recipe || !recipes.some((r) => r.id === recipe.id);
-  const title = !recipe ? "New recipe" : isNew ? "Check imported recipe" : `Edit ${recipe.name}`;
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
-      {open && <RecipeForm key={recipe?.id ?? "new"} ws={ws} recipe={recipe} isNew={isNew} onDone={onClose} showCost={showCost} />}
+    <Sheet open={open} onClose={onClose} title={recipe ? `Edit ${recipe.name}` : "New recipe"}>
+      {open && <RecipeForm key={recipe?.id ?? "new"} ws={ws} recipe={recipe} onDone={onClose} showCost={showCost} />}
     </Sheet>
   );
 }
 
-function RecipeForm({ ws, recipe, isNew, onDone, showCost }: { ws: WorkspaceId; recipe: Recipe | null; isNew: boolean; onDone: () => void; showCost: boolean }) {
+function RecipeForm({ ws, recipe, onDone, showCost }: { ws: WorkspaceId; recipe: Recipe | null; onDone: () => void; showCost: boolean }) {
   const [f, setF] = useState({
     name: recipe?.name ?? "",
     category: recipe?.category ?? "Entrée",
@@ -328,11 +302,9 @@ function RecipeForm({ ws, recipe, isNew, onDone, showCost }: { ws: WorkspaceId; 
         source: "user",
         ...(f.cost && Number(f.cost) >= 0 ? { costPerBatch: Number(f.cost) } : {}),
       });
-      const next: Recipe = recipe
-        ? { ...base, id: recipe.id, versions: recipe.versions, source: recipe.source, ...(recipe.importedFrom ? { importedFrom: recipe.importedFrom } : {}) }
-        : base;
+      const next: Recipe = recipe ? { ...base, id: recipe.id, versions: recipe.versions, source: recipe.source } : base;
       return ops.saveRecipe(s, ws, next, f.note);
-    }, isNew ? "Recipe saved" : "Recipe revised") && onDone();
+    }, recipe ? "Recipe revised" : "Recipe saved") && onDone();
 
   return (
     <form
@@ -342,12 +314,6 @@ function RecipeForm({ ws, recipe, isNew, onDone, showCost }: { ws: WorkspaceId; 
         save();
       }}
     >
-      {recipe?.importedFrom && isNew && (
-        <Banner>
-          Rewritten by AI from{" "}
-          <span className="break-all font-semibold">{recipe.importedFrom.url}</span>. Check the amounts, steps and allergens against the original before you save — AI can make mistakes.
-        </Banner>
-      )}
       <Field label="Name">
         <input className={inputCls} value={f.name} onChange={up("name")} />
       </Field>
@@ -398,7 +364,7 @@ function RecipeForm({ ws, recipe, isNew, onDone, showCost }: { ws: WorkspaceId; 
           <input className={inputCls} inputMode="decimal" value={f.cost} onChange={up("cost")} />
         </Field>
       )}
-      {recipe && !isNew && (
+      {recipe && (
         <Field label="What changed?">
           <input className={inputCls} value={f.note} onChange={up("note")} placeholder="Doubled thyme" />
         </Field>
