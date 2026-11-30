@@ -71,6 +71,8 @@ export interface StAnnData extends Common {
     countMenuSides: boolean;
     /** Show the "Diet checked" step on special requests (off by default). */
     requestDietCheck?: boolean;
+    /** Link to the employer's time clock (e.g. UKG). Only opens it — the app never clocks anyone in. */
+    timeClockUrl?: string;
     /** Vibrate on each count tap where the phone supports it (not iPhone Safari). */
     hapticFeedback?: boolean;
     /** Smaller count screen so both boxes and Undo fit without scrolling. */

@@ -83,6 +83,18 @@ export function TodayDashboard() {
         )
       )}
 
+      {/* only real web links — never javascript: or other schemes, even from a restored backup */}
+      {d.settings.timeClockUrl && /^https:\/\/[^\s]+$/i.test(d.settings.timeClockUrl) && (
+        <a
+          href={d.settings.timeClockUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-surface text-lg font-bold text-primary"
+        >
+          🕒 Clock in / out <span className="text-sm font-semibold text-muted">(opens UKG)</span>
+        </a>
+      )}
+
       {profile.meals.length > 1 && (
         <div role="tablist" aria-label="Service" className="grid gap-1 rounded-xl bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${profile.meals.length}, minmax(0,1fr))` }}>
           {profile.meals.map((m) => (

@@ -64,6 +64,8 @@
 | Prep list on the Today screen | ✅ |
 | Copy / paste all data between Safari and the Home Screen app; persistent-storage request; Safari note on iPhone | ✅ |
 | "Get the app" page: iPhone/Android steps, Android Install button, QR code, share/copy link | ✅ |
+| Clock in / out shortcut (opens the employer's UKG link) | ✅ | https links only |
+| UKG punch integration | ⛔ | Needs the employer's UKG admin to approve API access + a secure server |
 | Home Screen widget | ⛔ not possible for web apps on iOS (needs a native App Store app) |
 | Multi-device sync, logins | ⬜ needs a server; not in the public demo |
 | AI features | ⬜ optional, after core reliability |
