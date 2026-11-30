@@ -53,6 +53,21 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## Import a recipe from a link (AI)
+
+Recipes → **🔗 Import a recipe from a link** → paste a recipe page's link → **Import recipe**. Claude (Anthropic's AI,
+model `claude-opus-5-5`) fetches the page on Anthropic's servers, reads the recipe, and rewrites it as a card in the
+app's style: same ingredients, amounts and yield; short numbered steps with "done" cues; equipment; prep-ahead notes;
+allergens to verify. The draft opens in the recipe editor marked **"Rewritten by AI"** — check it against the original,
+then Save. Saved recipes keep a link to their source and scale like any other recipe.
+
+- Needs **your own Anthropic API key** (console.anthropic.com → API keys) — paid per use by your account, typically a few
+  cents per import; set a monthly spend limit in the Console. Entered once in the import box.
+- The key is stored only on that phone, under its own storage entry — never in the app data, backups or "Copy my data".
+- Only the link goes to Anthropic. Don't use it for anything containing resident information.
+- Requests use server-side refusal fallback (`fallbacks: "default"`), so if the main model declines, Anthropic retries on
+  a fallback model automatically.
+
 ## Getting the app (iPhone & Android)
 
 Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the

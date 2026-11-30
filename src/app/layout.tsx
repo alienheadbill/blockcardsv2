@@ -32,10 +32,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {process.env.NEXT_PUBLIC_STATIC === "true" && (
         <head>
           {/* GitHub Pages can't send headers, so the static build carries its policy here:
-              everything same-origin, no third-party scripts, connections, frames or plugins. */}
+              everything same-origin (plus the Anthropic API, used only by "Import a recipe from a
+              link" with the cook's own key); no third-party scripts, frames or plugins. */}
           <meta
             httpEquiv="Content-Security-Policy"
-            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
           />
         </head>
       )}
