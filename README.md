@@ -62,6 +62,15 @@ cost — finds the title, servings, times, ingredients (amounts and units: fract
 and a temperature check for meat/eggs. The draft opens in the editor to check, then Save; it scales like any recipe and
 keeps the optional source link. It doesn't rewrite the wording of the steps.
 
+## Share a recipe from Safari (free, no AI)
+
+On the recipe page in Safari: **Share → Add to Blockcards**, then open the app → Recipes → **📥 Add the shared recipe**.
+It's saved straight away (with a note to give it a quick check). "Add to Blockcards" is a free iPhone Shortcut you make
+once — the steps are in the app under "How to share a recipe from Safari": Shortcuts app → + → Show in Share Sheet
+(Safari web pages, URLs) → **Get Contents of URL** → **Copy to Clipboard**. The app reads the tidy recipe copy most
+sites include for search engines (schema.org Recipe), or the page's text if there isn't one. Steps are split one
+action per step but not reworded. Some sites block it — use Paste a recipe for those (and on Android).
+
 ## Getting the app (iPhone & Android)
 
 Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the

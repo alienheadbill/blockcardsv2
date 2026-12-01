@@ -4,6 +4,18 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-01 — Share a recipe page from Safari (free)
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **129 passed** (new: a made-up page with schema.org Recipe data in an `@graph` next to a broken JSON block — name with entities, servings, ISO times, sections, "1-1/2 cups" as 1.5, house-style steps; plain-string / HTML / array instruction shapes; page-text fallback when there's no recipe data; link-only and junk told apart; "2 potpies (8 servings each)" = 16) |
+| E2E server build | ✅ 15 passed, 1 skipped (static-only) — new: the page put on the clipboard → one tap on "📥 Add the shared recipe" → saved and opened with the check note, source link and split steps, **no request leaves the device**, still there after reload; only a link copied → the one-time setup help |
+| E2E static build | ✅ **16 passed** |
+
+**Not tested:** the iPhone Shortcut itself ("Get Contents of URL" → "Copy to Clipboard") and Safari's clipboard
+prompt — no iPhone here. The e2e puts the page on the clipboard the way the Shortcut should. Also checked by hand
+against one real recipe site's saved page (not committed): 16 servings, times, 1¾ cups carrots, 21 split steps.
+
 ## 2026-11-30 — Paste a recipe (free) replaces the AI import
 
 | Suite | Result |

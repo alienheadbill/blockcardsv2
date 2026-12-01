@@ -5,6 +5,7 @@ import { makeRecipe, scaleRecipe, searchRecipes, type Recipe } from "@/lib/recip
 import { ALL_UNITS, type UnitMode } from "@/lib/recipes/units";
 import { ConverterSheet, type ConvertPreset } from "./Converter";
 import { PasteRecipeSheet } from "./PasteRecipe";
+import { SharedRecipeButton } from "./SharedRecipe";
 import * as ops from "@/lib/state/ops";
 import { useAppState } from "@/lib/state/store";
 import type { WorkspaceId } from "@/lib/workspaces";
@@ -31,6 +32,14 @@ export function RecipeLibrary({ ws, defaultPortions, showCost = false }: { ws: W
         <input type="search" className={inputCls} placeholder="Search recipes or ingredients" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search recipes" />
         <Button onClick={() => setEditing("new")}>+ New</Button>
       </div>
+      <SharedRecipeButton
+        onAdded={(recipe) => {
+          // saved straight away (no extra steps); it opens so the cook can glance at it
+          const ok = act((s) => ops.saveRecipe(s, ws, recipe, "Added from a shared page"));
+          if (ok) go(recipe.id);
+          return ok;
+        }}
+      />
       <Button variant="outline" className="w-full" onClick={() => setPasting(true)}>
         📋 Paste a recipe
       </Button>
@@ -106,6 +115,9 @@ function RecipeDetail({
           {recipe.category} · base yield {recipe.yieldPortions} × {recipe.portionSize} · active {recipe.activeMinutes} min · total {recipe.totalMinutes} min
           {recipe.versions.length > 0 && ` · revision ${recipe.versions.length + 1}`}
         </p>
+        {recipe.importedFrom?.by === "share" && recipe.versions.length === 0 && (
+          <p className="mt-2 rounded-lg bg-warn-soft px-2 py-1 text-sm font-semibold text-warn">Added from a shared page — give the amounts, servings and steps a quick check. Tap Edit to fix anything.</p>
+        )}
         {recipe.importedFrom?.url && /^https?:\/\//i.test(recipe.importedFrom.url) && (
           <p className="mt-2 text-sm text-muted">
             From{" "}

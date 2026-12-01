@@ -74,7 +74,7 @@ export interface ParsedIngredient {
 
 /** Read one ingredient line, e.g. "1 ½ cups shredded cheddar (about 6 oz), divided". */
 export function parseIngredient(line: string): ParsedIngredient | null {
-  let s = line.trim();
+  let s = line.trim().replace(/(\d)-(\d+\/\d+)/g, "$1 $2"); // "1-3/4 cups" is 1 3/4, not a range
   if (!s) return null;
   const notes: string[] = [];
   // pull out parentheticals: "(14.5 oz)", "(about 2 medium)"
@@ -263,16 +263,63 @@ export function parseRecipeText(raw: string, sourceUrl = ""): ParsedRecipe {
   const cook = minutesFrom(text, /cook/i);
   const total = minutesFrom(text, /total/i) || prep + cook;
 
+  const aheadNotes = extra.filter((l) => /\b(ahead|make-ahead|store|refrigerat|freez|reheat)\b/i.test(l)).join(" ");
+  const recipe = buildCard({ title, servings, prep, total, ingredients, steps, aheadNotes, url: sourceUrl, by: "paste" });
+  return { recipe, warnings };
+}
+
+/**
+ * House style for steps: one or two short actions per step, like the app's own recipes.
+ * Paragraphs are split at sentence ends (one action per step); tiny bits like "Drain." stay
+ * with the step before.
+ * (The wording isn't changed.)
+ */
+export function houseStyleSteps(steps: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of steps) {
+    const step = raw.replace(/\s+/g, " ").replace(STEP_NUM, "").trim();
+    if (!step) continue;
+    const sentences = step.split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
+    let cur = "";
+    for (const sentence of sentences) {
+      if (!cur) cur = sentence;
+      else if (sentence.length < 20) cur = `${cur} ${sentence}`; // "Drain." stays with its step
+      else {
+        out.push(cur);
+        cur = sentence;
+      }
+    }
+    if (cur) out.push(cur);
+  }
+  return out.map((s) => {
+    const t = s.charAt(0).toUpperCase() + s.slice(1);
+    return /[.!?)]$/.test(t) ? t : `${t}.`;
+  });
+}
+
+/** Shared by the paste reader and the shared-page reader: fills in category, equipment, allergens, checks. */
+export function buildCard(input: {
+  title: string;
+  servings: number;
+  prep: number;
+  total: number;
+  ingredients: [number, string, string, string?][];
+  steps: string[];
+  aheadNotes: string;
+  url: string;
+  by: "paste" | "share";
+}): Recipe {
+  const { title, servings, prep, total, ingredients, aheadNotes } = input;
+  const steps = houseStyleSteps(input.steps);
   const all = `${ingredients.map((i) => i[2]).join(" ")} `;
   const allergens = ALLERGENS.filter(([, re]) => re.test(all)).map(([n]) => n);
   const equipment = EQUIPMENT.filter(([, re]) => re.test(steps.join(" "))).map(([n]) => n);
   const hasProtein = /\b(chicken|turkey|beef|pork|ham|sausage|bacon|fish|salmon|shrimp|eggs?|meat|lamb)\b/i.test(all);
   const safetyCheckpoints = hasProtein ? ["Check the internal temperature against your facility's standard and log it."] : [];
-  const aheadNotes = extra.filter((l) => /\b(ahead|make-ahead|store|refrigerat|freez|reheat)\b/i.test(l)).join(" ");
-
+  const name = title.replace(/\s*recipe$/i, "").trim() || "Pasted recipe";
   const recipe = makeRecipe({
-    name: title.replace(/\s*recipe$/i, "").trim() || "Pasted recipe",
-    category: guessCategory(title, all),
+    name,
+    category: guessCategory(name, all),
     yieldPortions: servings > 0 ? servings : 4,
     portionSize: "1 serving",
     ingredients,
@@ -285,5 +332,5 @@ export function parseRecipeText(raw: string, sourceUrl = ""): ParsedRecipe {
     allergens,
     source: "user",
   });
-  return { recipe: { ...recipe, importedFrom: { url: sourceUrl.trim(), at: new Date().toISOString(), by: "paste" } }, warnings };
+  return { ...recipe, importedFrom: { url: input.url.trim(), at: new Date().toISOString(), by: input.by } };
 }

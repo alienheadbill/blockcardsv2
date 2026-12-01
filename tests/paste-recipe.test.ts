@@ -61,8 +61,16 @@ describe("paste a recipe (no AI)", () => {
       [1, "each", "refrigerated pie crust", "for the topping"],
       [1, "each", "egg, beaten", "for the topping"],
     ]);
-    expect(recipe.steps).toHaveLength(5);
-    expect(recipe.steps[0]).toBe("Preheat the oven to 400°F.");
+    // house style: one action per step (two-sentence steps are split; wording unchanged)
+    expect(recipe.steps).toEqual([
+      "Preheat the oven to 400°F.",
+      "Melt the butter in a large skillet over medium heat.",
+      "Add the onion and cook until soft, about 5 minutes.",
+      "Stir in the flour and cook 1 minute, then whisk in the broth and milk until thick.",
+      "Add the chicken and peas, season, and pour into a 9x13 baking dish.",
+      "Top with the crust, brush with egg and bake 30 to 35 minutes until golden.",
+      "Check the internal temperature.",
+    ]);
     expect(recipe.equipment).toEqual(expect.arrayContaining(["Oven", "Skillet", "Baking dish", "Whisk"]));
     expect(recipe.allergens).toEqual(["Milk", "Egg", "Wheat/Gluten"]);
     expect(recipe.safetyCheckpoints[0]).toMatch(/internal temperature/);
@@ -77,6 +85,7 @@ describe("paste a recipe (no AI)", () => {
   it("reads tricky ingredient lines", () => {
     expect(parseIngredient("1 stick unsalted butter, softened")).toMatchObject({ qty: 0.5, unit: "cup", name: "unsalted butter, softened" });
     expect(parseIngredient("2 sticks butter")).toMatchObject({ qty: 1, unit: "cup", name: "butter" });
+    expect(parseIngredient("1-3/4 cups sliced carrots")).toMatchObject({ qty: 1.75, unit: "cup", name: "sliced carrots" });
     expect(parseIngredient("4-5 cups chicken stock")).toMatchObject({ qty: 4, unit: "cup", name: "chicken stock", note: "4–5" });
     expect(parseIngredient("2 Tbsp. olive oil")).toMatchObject({ qty: 2, unit: "tbsp", name: "olive oil" });
     expect(parseIngredient("1 t salt")).toMatchObject({ qty: 1, unit: "tsp" });
