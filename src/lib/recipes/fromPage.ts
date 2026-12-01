@@ -166,6 +166,21 @@ function pageUrl(html: string): string {
   return m && /^https?:\/\//i.test(m[1]!) ? decodeEntities(m[1]!) : "";
 }
 
+/** The recipe's name from the page's markup: the recipe card's name, then og:title, the first <h1>, <title>. */
+export function pageTitle(html: string): string {
+  const pick = [
+    html.match(/<[^>]+class=["'][^"']*recipe-(?:name|title)[^"']*["'][^>]*>([\s\S]*?)<\/(?:h\d|div|span|p)>/i)?.[1],
+    html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i)?.[1],
+    html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1],
+    html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.split(/\s[|–—-]\s/)[0],
+  ];
+  for (const p of pick) {
+    const t = clean(p).replace(/\s*recipe$/i, "").trim();
+    if (t && t.split(" ").length <= 12) return t;
+  }
+  return "";
+}
+
 export type SharedResult = { kind: "recipe"; recipe: Recipe; warnings: string[] } | { kind: "link-only"; url: string } | { kind: "nothing" };
 
 /**
@@ -183,7 +198,7 @@ export function readShared(html: string, text: string): SharedResult {
     if (fromLd) return { kind: "recipe", recipe: fromLd, warnings: [] };
     const body = pageText(source);
     try {
-      const { recipe, warnings } = parseRecipeText(body, url);
+      const { recipe, warnings } = parseRecipeText(body, url, pageTitle(source));
       return { kind: "recipe", recipe: { ...recipe, importedFrom: { ...recipe.importedFrom!, by: "share" } }, warnings };
     } catch {
       /* fall through to the text version */

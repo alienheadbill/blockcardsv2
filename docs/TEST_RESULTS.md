@@ -16,6 +16,12 @@ Safari run — see "Not tested".
 prompt — no iPhone here. The e2e puts the page on the clipboard the way the Shortcut should. Also checked by hand
 against one real recipe site's saved page (not committed): 16 servings, times, 1¾ cups carrots, 21 split steps.
 
+**First real iPhone run (user):** the Shortcut worked end to end. The page arrived without its hidden recipe copy, so
+the text reader was used: ingredients, servings, total time and steps were right, but the name came out "Skip to
+content" (so the category was Entrée, not Soup) and the prep time was 0. Fixed: website junk lines are skipped, the
+name is taken from the page's recipe card / heading when available, and times split over several lines are read.
+Unit tests: **130 passed**.
+
 ## 2026-11-30 — Paste a recipe (free) replaces the AI import
 
 | Suite | Result |

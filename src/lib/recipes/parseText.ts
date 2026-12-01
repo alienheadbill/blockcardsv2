@@ -130,13 +130,29 @@ const END_HEAD = /^(notes?|tips?|nutrition( facts| information)?|storage|faq|rev
 const JUNK = /^(print( recipe)?|pin( recipe)?|jump to recipe|save( recipe)?|rate (this )?recipe|share|advertisement|ad|video|watch|servings?\s*$|\d+\s*(reviews?|ratings?|comments?)|course:|cuisine:|keyword:|author:|calories:|https?:\/\/\S+)$/i;
 const STEP_NUM = /^(step\s*)?\d+[.)]\s*|^step\s*\d+\s*:?\s*/i;
 
-function minutesFrom(text: string, kind: RegExp): number {
-  const line = text.split("\n").find((l) => kind.test(l));
-  if (!line) return 0;
-  const h = line.match(/(\d+)\s*(hours?|hrs?|h)\b/i);
-  const mi = line.match(/(\d+)\s*(minutes?|mins?|m)\b/i);
+/**
+ * "Prep Time: 15 mins", or a label with the number on the next line(s) ("Prep Time" / "10" / "minutes").
+ * Only a line that starts with the label (or says "<label> time") counts, so a step like
+ * "Cook until softened, 8-10 minutes" isn't read as the cook time.
+ */
+function minutesFrom(text: string, word: "prep" | "cook" | "total"): number {
+  const lines = text.split("\n").map((l) => l.trim());
+  const label = new RegExp(`^${word}(aration)?(\\s*time)?\\b|\\b${word}\\s*time\\b`, "i");
+  const i = lines.findIndex((l) => label.test(l));
+  if (i < 0) return 0;
+  const joined = lines.slice(i, i + 3).join(" ");
+  const m = joined.match(label)!;
+  let rest = joined.slice((m.index ?? 0) + m[0].length);
+  const next = rest.search(/\b(prep|cook|total|servings?|serves|yields?|course|cuisine|ingredients)\b/i);
+  if (next >= 0) rest = rest.slice(0, next);
+  const h = rest.match(/(\d+)\s*(hours?|hrs?|h)\b/i);
+  const mi = rest.match(/(\d+)\s*(minutes?|mins?|m)\b/i);
   return (h ? Number(h[1]) * 60 : 0) + (mi ? Number(mi[1]) : 0);
 }
+
+/** Lines at the top of a web page that are never the recipe's name. */
+const TITLE_JUNK =
+  /^(skip to (main )?content|skip to (the )?recipe|jump to (recipe|video)|menu|search|home|about( me| us)?|contact( us)?|recipes|blog|shop|subscribe|newsletter|log ?in|sign (in|up)|close|toggle navigation|main navigation|primary menu|cookie|privacy|accept|this post may contain affiliate links.*|posted on .*|published .*|updated .*|by [a-z .]+|leave a comment|\d+ comments?)$/i;
 
 const ALLERGENS: [string, RegExp][] = [
   ["Milk", /\b(milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|cream|yogurt|buttermilk|half-and-half|whey)\b/i],
@@ -183,7 +199,7 @@ function guessCategory(title: string, ingredients: string): string {
 }
 
 /** Sort pasted recipe text into a draft card. Throws if nothing usable was found. */
-export function parseRecipeText(raw: string, sourceUrl = ""): ParsedRecipe {
+export function parseRecipeText(raw: string, sourceUrl = "", titleHint = ""): ParsedRecipe {
   let text = raw.replace(/\r/g, "");
   for (const [f, r] of Object.entries(FRACTIONS)) text = text.split(f).join(r);
   text = text.replace(/(\d)\s+(\d\/\d)/g, "$1 $2").replace(/ /g, " ");
@@ -255,13 +271,14 @@ export function parseRecipeText(raw: string, sourceUrl = ""): ParsedRecipe {
   if (!steps.length) warnings.push("No steps were found — add them in the editor.");
 
   const title =
-    before.find((l) => l.split(" ").length <= 12 && !/^(prep|cook|total|serves|servings|yield|makes|by )\b/i.test(l) && !/\d+\s*(min|hr|hour)/i.test(l)) ??
-    "Pasted recipe";
+    titleHint ||
+    (before.find((l) => l.split(" ").length <= 12 && !TITLE_JUNK.test(l) && !/^(prep|cook|total|serves|servings|yield|makes|by )\b/i.test(l) && !/\d+\s*(min|hr|hour)/i.test(l)) ??
+      "Pasted recipe");
   const servings = Number(text.match(/(serves|servings|yield|yields|makes)\s*:?\s*(about\s*)?(\d+)/i)?.[3] ?? 0);
   if (!servings) warnings.push("Servings weren't found — set the yield so scaling works.");
-  const prep = minutesFrom(text, /prep/i);
-  const cook = minutesFrom(text, /cook/i);
-  const total = minutesFrom(text, /total/i) || prep + cook;
+  const prep = minutesFrom(text, "prep");
+  const cook = minutesFrom(text, "cook");
+  const total = minutesFrom(text, "total") || prep + cook;
 
   const aheadNotes = extra.filter((l) => /\b(ahead|make-ahead|store|refrigerat|freez|reheat)\b/i.test(l)).join(" ");
   const recipe = buildCard({ title, servings, prep, total, ingredients, steps, aheadNotes, url: sourceUrl, by: "paste" });

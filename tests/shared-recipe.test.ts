@@ -72,6 +72,44 @@ describe("reading a shared recipe page", () => {
     }
   });
 
+  it("a page with no hidden recipe copy: skips site junk, finds the name, times split over lines", () => {
+    const text = `Skip to content
+Home
+Recipes
+About
+Leftover Turkey Soup
+Prep Time
+10
+minutes
+Cook Time
+45
+minutes
+Total Time
+55
+minutes
+Servings 6
+Ingredients
+2 tablespoons olive oil
+1 yellow onion, diced (approximately 1 cup)
+6 cups turkey broth
+1 cup long grain rice
+2 cups cooked turkey, cubed
+Instructions
+In a large pot over medium heat, add the olive oil.
+Cook until softened, stirring occasionally (about 8-10 minutes).
+Add broth and rice and simmer 20 minutes. Add the turkey.`;
+    const asText = readShared("", text);
+    expect(asText.kind).toBe("recipe");
+    if (asText.kind === "recipe") {
+      expect(asText.recipe).toMatchObject({ name: "Leftover Turkey Soup", category: "Soup", yieldPortions: 6, activeMinutes: 10, totalMinutes: 55 });
+    }
+    const html = `<html><head><title>Leftover Turkey Soup Recipe - A Blog</title></head><body><a href="#main">Skip to content</a><nav>Home</nav><h1>Easy Leftover Turkey Soup</h1>
+<div class="wprm-recipe-name">Leftover Turkey Soup</div>${text.split("\n").slice(5).map((l) => `<p>${l}</p>`).join("")}</body></html>`;
+    const asHtml = readShared(html, "");
+    expect(asHtml.kind === "recipe" && asHtml.recipe.name).toBe("Leftover Turkey Soup");
+    expect(asHtml.kind === "recipe" && asHtml.recipe.activeMinutes).toBe(10);
+  });
+
   it("tells a bare link and junk apart from a recipe", () => {
     expect(readShared("", "https://www.example.com/recipe/123")).toEqual({ kind: "link-only", url: "https://www.example.com/recipe/123" });
     expect(readShared("", "")).toEqual({ kind: "nothing" });
