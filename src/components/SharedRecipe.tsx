@@ -84,16 +84,18 @@ export function SharedRecipeButton({ onAdded }: { onAdded: (recipe: Recipe) => b
                 Open the <strong>Shortcuts</strong> app (it comes with the iPhone) and tap <strong>+</strong>.
               </li>
               <li>
-                Name it <strong>Add to Blockcards</strong>. Tap the <strong>ⓘ</strong> (shortcut details) and turn on <strong>Show in Share Sheet</strong>.
+                Name it <strong>Add to Blockcards</strong>.
               </li>
               <li>
-                Where it says what it receives, choose <strong>Safari web pages</strong> and <strong>URLs</strong>.
+                Tap <strong>Add Action</strong>, search <strong>Get Contents of URL</strong> and tap it. In it, tap the blue <strong>URL</strong> and choose{" "}
+                <strong>Shortcut Input</strong>.
               </li>
               <li>
-                Add the action <strong>Get Contents of URL</strong> (it uses the <em>Shortcut Input</em>).
+                At the top it now says “Receive <em>Any</em> input from <em>Nowhere</em>” — tap <strong>Nowhere</strong> and choose{" "}
+                <strong>Share Sheet</strong>.
               </li>
               <li>
-                Add the action <strong>Copy to Clipboard</strong>. Tap <strong>Done</strong>.
+                Add the action <strong>Copy to Clipboard</strong> under it. Tap <strong>Done</strong>.
               </li>
             </ol>
           </div>

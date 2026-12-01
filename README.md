@@ -66,8 +66,8 @@ keeps the optional source link. It doesn't rewrite the wording of the steps.
 
 On the recipe page in Safari: **Share → Add to Blockcards**, then open the app → Recipes → **📥 Add the shared recipe**.
 It's saved straight away (with a note to give it a quick check). "Add to Blockcards" is a free iPhone Shortcut you make
-once — the steps are in the app under "How to share a recipe from Safari": Shortcuts app → + → Show in Share Sheet
-(Safari web pages, URLs) → **Get Contents of URL** → **Copy to Clipboard**. The app reads the tidy recipe copy most
+once — the steps are in the app under "How to share a recipe from Safari": Shortcuts app → + → **Get Contents of URL**
+(URL = Shortcut Input; then at the top tap "Nowhere" → Share Sheet) → **Copy to Clipboard**. The app reads the tidy recipe copy most
 sites include for search engines (schema.org Recipe), or the page's text if there isn't one. Steps are split one
 action per step but not reworded. Some sites block it — use Paste a recipe for those (and on Android).
 
