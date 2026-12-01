@@ -22,6 +22,12 @@ content" (so the category was Entrée, not Soup) and the prep time was 0. Fixed:
 name is taken from the page's recipe card / heading when available, and times split over several lines are read.
 Unit tests: **130 passed**.
 
+**Then:** the Shortcut was changed to **Run JavaScript on Web Page** (script in `shortcutScript.ts`), so it hands over the
+site's own recipe data instead of the page's text. E2E: the script is run on a blog-style page (menus, "Skip to
+content", recipe card, JSON-LD) and its result put on the clipboard → saved as "Turkey Rice Soup", Soup, yield 6,
+10 / 55 min; the in-app "Copy the script" button copies it exactly. Server e2e 16 passed + 1 static-only skipped;
+static **17 passed**. Not yet run on a real iPhone.
+
 ## 2026-11-30 — Paste a recipe (free) replaces the AI import
 
 | Suite | Result |

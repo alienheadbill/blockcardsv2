@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { readShared } from "@/lib/recipes/fromPage";
+import { SHORTCUT_SCRIPT } from "@/lib/recipes/shortcutScript";
 import type { Recipe } from "@/lib/recipes/recipes";
 import { Banner, Button, Sheet, toast } from "./ui";
 
@@ -78,33 +79,68 @@ export function SharedRecipeButton({ onAdded }: { onAdded: (recipe: Recipe) => b
             </ol>
           </div>
           <div>
-            <h3 className="font-extrabold">One-time setup (about a minute, free)</h3>
-            <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <h3 className="font-extrabold">One-time setup (a few minutes, free)</h3>
+            <ol className="mt-1 list-decimal space-y-2 pl-5">
               <li>
-                Open the <strong>Shortcuts</strong> app (it comes with the iPhone) and tap <strong>+</strong>.
+                iPhone <strong>Settings</strong> → <strong>Apps</strong> → <strong>Shortcuts</strong> → <strong>Advanced</strong> → turn on{" "}
+                <strong>Allow Running Scripts</strong>.
               </li>
               <li>
-                Name it <strong>Add to Blockcards</strong>.
+                Tap this button: <CopyScriptButton />
               </li>
               <li>
-                Tap <strong>Add Action</strong>, search <strong>Get Contents of URL</strong> and tap it. In it, tap the blue <strong>URL</strong> and choose{" "}
-                <strong>Shortcut Input</strong>.
+                Open the <strong>Shortcuts</strong> app. Open your <strong>Add to Blockcards</strong> shortcut (or tap <strong>+</strong> and name a new one{" "}
+                <strong>Add to Blockcards</strong>).
               </li>
               <li>
-                At the top it now says “Receive <em>Any</em> input from <em>Nowhere</em>” — tap <strong>Nowhere</strong> and choose{" "}
-                <strong>Share Sheet</strong>.
+                If it has <strong>Get Contents of URL</strong>, remove it (tap its ⓧ).
               </li>
               <li>
-                Add the action <strong>Copy to Clipboard</strong> under it. Tap <strong>Done</strong>.
+                Tap the search bar at the bottom, search <strong>Run JavaScript on Web Page</strong> and tap it.
+              </li>
+              <li>
+                Tap inside the code in that action, select all of it, delete it, and <strong>Paste</strong> (you copied the script in step 2).
+              </li>
+              <li>
+                Make sure <strong>Copy to Clipboard</strong> is below it and says <strong>Copy JavaScript Result</strong> (if not, tap the blue word and pick{" "}
+                <strong>JavaScript Result</strong>).
+              </li>
+              <li>
+                At the top it should say “Receive … from <strong>Share Sheet</strong>” (if it says Nowhere, tap it and pick Share Sheet). Tap{" "}
+                <strong>Done</strong>.
               </li>
             </ol>
+            <p className="mt-2 text-sm text-muted">
+              The first time you share from a website, your iPhone asks if the shortcut can use that site — tap <strong>Allow</strong> (or Always Allow).
+            </p>
           </div>
           <p className="text-sm text-muted">
-            No accounts, no money, nothing installed — the Shortcut just copies the page and the app reads the recipe on your phone. A few sites block this;
-            for those, use <strong>📋 Paste a recipe</strong>. Android: use Paste a recipe.
+            No accounts, no money, nothing installed — the Shortcut reads the recipe from the page you&apos;re looking at and the app sorts it on your
+            phone. If something comes out wrong, tap Edit on the recipe, or use <strong>📋 Paste a recipe</strong>. Android: use Paste a recipe.
           </p>
         </div>
       </Sheet>
     </>
+  );
+}
+
+function CopyScriptButton() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="outline"
+      className="mt-1"
+      onClick={() => {
+        void navigator.clipboard.writeText(SHORTCUT_SCRIPT).then(
+          () => {
+            setCopied(true);
+            toast("Script copied — now paste it in the Shortcuts app");
+          },
+          () => toast("Couldn't copy. Try again.", "error"),
+        );
+      }}
+    >
+      {copied ? "✓ Script copied" : "📋 Copy the script"}
+    </Button>
   );
 }

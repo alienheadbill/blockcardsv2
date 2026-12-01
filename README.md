@@ -65,11 +65,15 @@ keeps the optional source link. It doesn't rewrite the wording of the steps.
 ## Share a recipe from Safari (free, no AI)
 
 On the recipe page in Safari: **Share → Add to Blockcards**, then open the app → Recipes → **📥 Add the shared recipe**.
-It's saved straight away (with a note to give it a quick check). "Add to Blockcards" is a free iPhone Shortcut you make
-once — the steps are in the app under "How to share a recipe from Safari": Shortcuts app → + → **Get Contents of URL**
-(URL = Shortcut Input; then at the top tap "Nowhere" → Share Sheet) → **Copy to Clipboard**. The app reads the tidy recipe copy most
-sites include for search engines (schema.org Recipe), or the page's text if there isn't one. Steps are split one
-action per step but not reworded. Some sites block it — use Paste a recipe for those (and on Android).
+It's saved straight away (with a note to give it a quick check).
+
+"Add to Blockcards" is a free iPhone Shortcut you make once — the steps are in the app under "How to share a recipe
+from Safari": turn on Settings → Apps → Shortcuts → Advanced → **Allow Running Scripts**; tap **📋 Copy the script** in the
+app; in the Shortcut add **Run JavaScript on Web Page**, paste the script, then **Copy to Clipboard** (JavaScript Result);
+receive input from the **Share Sheet**. The script (`src/lib/recipes/shortcutScript.ts`) runs on the page already open in
+Safari and hands over the site's schema.org Recipe data — the exact name, servings, times, ingredients and steps that
+most recipe sites publish for search engines — plus the page text as a fallback. Because it reads the open page, sites
+that block downloads still work. Steps are split one action per step but not reworded. Android: use Paste a recipe.
 
 ## Getting the app (iPhone & Android)
 
