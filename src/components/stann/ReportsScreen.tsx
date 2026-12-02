@@ -32,9 +32,9 @@ export function ReportsScreen() {
 
   return (
     <div className="space-y-4">
-      <DateBar date={date} onChange={(x) => set({ date: x })} subtitle="Production report" />
+      <DateBar date={date} onChange={(x) => set({ date: x })} subtitle="Daily report" />
 
-      <Card title="Production for the day" action={<Button size="sm" variant="outline" onClick={() => window.print()} aria-label="Print"><Icon name="print" className="h-5 w-5" /></Button>}>
+      <Card title="Counts for the day" action={<Button size="sm" variant="outline" onClick={() => window.print()} aria-label="Print"><Icon name="print" className="h-5 w-5" /></Button>}>
         <div className="space-y-4">
           {meals.map((m) => (
             <MealProduction key={m} date={date} meal={m} />

@@ -55,7 +55,7 @@ export function TexturesCard({
     >
       <div className="mb-3 rounded-xl border-2 border-dashed border-line p-2">
         <p className="text-sm font-bold">Texture meals — something else, not the entrée</p>
-        <p className="mb-2 text-xs text-muted">Counts a meal in its own tally (shows on Production). Tap ✎ to name what you made.</p>
+        <p className="mb-2 text-xs text-muted">Counts a meal in its own tally (shows in the count totals). Tap ✎ to name what you made.</p>
         <div className="grid grid-cols-3 gap-2">
           {levels.map((id) => {
             const l = iddsi(id);

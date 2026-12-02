@@ -1,10 +1,10 @@
-/** St. Ann's: Menu → Count → Production → Prep → Ready, connected end to end. */
+/** St. Ann's: Menu → Count → Prep → Ready, connected end to end. */
 import { expect, test } from "@playwright/test";
 
 const D = "2026-11-16";
 const Q = `?date=${D}&meal=dinner`;
 
-test("count flows into production, prep and service readiness", async ({ page }) => {
+test("count flows into prep and service readiness", async ({ page }) => {
   // Count
   await page.goto(`/stann/counts${Q}`);
   await page.getByRole("button", { name: /Start counting dinner/ }).click();
@@ -49,34 +49,11 @@ test("count flows into production, prep and service readiness", async ({ page })
   await page.getByRole("button", { name: "Mark count complete" }).click();
   await expect(page.getByRole("navigation", { name: "Service steps" }).getByRole("link", { name: /Count: 13 done/ })).toBeVisible();
 
-  // Production
-  await page.getByRole("link", { name: "Production →" }).click();
-  await expect(page.getByTestId("servings-Chicken Pot Pie")).toHaveText("8");
-  await expect(page.getByText("1 Puréed (L4) · 1 Minced & Moist (L5)")).toBeVisible();
-  await expect(page.getByTestId("servings-Puréed ham & green beans")).toHaveText("1");
-  const potPie = page.getByRole("region", { name: "Chicken Pot Pie" });
-  await expect(potPie.getByText("Eyeballed — no portion size")).toBeVisible();
-  await potPie.getByRole("button", { name: "Add portion / recipe (optional)" }).click();
-  await page.getByLabel("Portion amount").fill("8");
-  await page.getByLabel("Portion unit").selectOption("oz");
-  await page.getByLabel("Cooked yield percent").fill("80");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  // 8 × 8 oz = 64 oz = 4 lb cooked; ÷ 0.8 = 5 lb raw
-  await expect(potPie.getByText("4 lb", { exact: true })).toBeVisible();
-  await expect(potPie.getByText("5 lb", { exact: true })).toBeVisible();
-
-  // Biscuits: one per pot pie, minus "no biscuit"
-  await page.getByRole("button", { name: /Add an item/ }).click();
-  await page.getByRole("textbox", { name: "What" }).fill("Biscuits");
-  await page.getByRole("combobox", { name: "How many" }).selectOption({ label: "One per Chicken Pot Pie served" });
-  await page.getByRole("button", { name: "Add", exact: true }).click();
-  const biscuits = page.getByRole("region", { name: "Biscuits" });
-  await biscuits.getByRole("button", { name: "Add portion / recipe (optional)" }).click();
-  await page.getByLabel("Portion amount").fill("1");
-  await page.getByLabel("Portion unit").selectOption("each");
-  await page.getByRole("checkbox", { name: "No biscuit – Chicken Pot Pie" }).check();
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByTestId("servings-Biscuits")).toHaveText("7");
+  // No Production step any more: Count → Prep → Ready
+  const steps = page.getByRole("navigation", { name: "Service steps" });
+  await expect(steps.getByRole("link")).toHaveCount(3);
+  await expect(steps.getByRole("link", { name: /Production/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Prep →" })).toBeVisible();
 
   // Late admission after the count was finished
   await page.goto(`/stann/counts${Q}`);
@@ -90,25 +67,13 @@ test("count flows into production, prep and service readiness", async ({ page })
   await expect(page.getByText("Count complete")).toBeVisible(); // still finished
   await expect(page.getByRole("list", { name: "Changes to this count" })).toContainText("+1 Chicken Pot Pie");
   await expect(page.getByRole("list", { name: "Changes to this count" })).toContainText("Late admission");
+  // old Production links land on Today
   await page.goto(`/stann/production${Q}`);
-  await expect(page.getByTestId("servings-Chicken Pot Pie")).toHaveText("9");
-  await expect(page.getByTestId("servings-Biscuits")).toHaveText("8");
-  await expect(page.getByText("2 Puréed (L4) · 1 Minced & Moist (L5)")).toBeVisible();
+  await expect(page).toHaveURL(/\/stann\/?$/);
 
-  // Override with a reason
-  await potPie.getByRole("button", { name: "Change servings" }).click();
-  await page.getByRole("textbox", { name: "Servings to make" }).fill("8");
-  await page.getByRole("textbox", { name: "Reason (required)" }).fill("Two late admits");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByTestId("servings-Chicken Pot Pie")).toHaveText("8");
-  await expect(potPie.getByText("Two late admits")).toBeVisible();
-
-  // → Prep
-  await page.getByRole("button", { name: "Send to prep list →" }).click();
-  await expect(page.getByText(/Prep list: \d+ added/)).toBeVisible();
+  // → Prep: the list built while counting
   await page.goto(`/stann/prep${Q}`);
-  await expect(page.getByText(/^8 × Chicken Pot Pie · make 4 lb · start with 5 lb raw · 2 Puréed \(L4\), 1 Minced & Moist \(L5\)$/)).toBeVisible();
-  await page.getByRole("checkbox", { name: /^Mark done: 8 × Chicken Pot Pie · make 4 lb/ }).click();
+  await page.getByRole("checkbox", { name: "Mark done: Pull biscuits" }).click();
 
   // → Ready
   await page.goto(`/stann/ready${Q}`);

@@ -124,24 +124,6 @@ function ServiceCommand({ state, date, meal, now }: { state: AppState; date: ISO
     ) : (
       "Start when the slips come in"
     ),
-    production: status.production ? (
-      <ul className="space-y-0.5">
-        {status.production.results
-          .filter((r) => r.res.servings > 0)
-          .slice(0, 4)
-          .map(({ line, res }) => (
-            <li key={line.id}>
-              <strong>{res.servings}</strong> {line.label}
-              {res.makeAmount ? ` → ${res.makeAmount.kitchen}` : ""}
-              {res.textures.length > 0 && <span className="text-xs"> ({res.textures.map((t) => `${t.count} ${t.label.replace(/ \(L\d\)/, "")}`).join(", ")})</span>}
-            </li>
-          ))}
-      </ul>
-    ) : status.count ? (
-      "Work out how much to make from the count"
-    ) : (
-      "After the count"
-    ),
     prep: status.prep.total ? (
       <>
         {status.prep.done} of {status.prep.total} done
@@ -165,7 +147,6 @@ function ServiceCommand({ state, date, meal, now }: { state: AppState; date: ISO
   if (status.count && status.count.unresolved) attention.push({ text: `${status.count.unresolved} unclear slip(s) to sort out`, href: `/stann/counts${q}` });
   if (status.requests.flagged) attention.push({ text: `${status.requests.flagged} request(s) flagged for staff review`, href: `/stann/counts${q}` });
   if (status.requests.unchecked && d.settings.requestDietCheck) attention.push({ text: `${status.requests.unchecked} request(s) not diet-checked yet`, href: `/stann/counts${q}` });
-  if (status.production?.needsPortion) attention.push({ text: `${status.production.needsPortion} production item(s) need a portion size`, href: `/stann/production${q}` });
   if (status.temps.outOfRange) attention.push({ text: `${status.temps.outOfRange} temperature reading(s) outside your limits`, href: `/stann/ready${q}` });
   const overdue = d.prep.filter((t) => P.visible(t) && !t.done && t.date < date && (!t.meal || t.meal === meal));
   if (overdue.length) attention.push({ text: `${overdue.length} prep task(s) from earlier days not done`, href: `/stann/prep${q}` });

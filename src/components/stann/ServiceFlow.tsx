@@ -6,7 +6,7 @@ import type { MealService } from "@/lib/menu/types";
 import * as ops from "@/lib/state/ops";
 import { useAppState } from "@/lib/state/store";
 
-export type FlowStep = "count" | "production" | "prep" | "ready";
+export type FlowStep = "count" | "prep" | "ready";
 
 type Tone = "done" | "attention" | "todo";
 
@@ -18,7 +18,7 @@ export interface StepInfo {
   tone: Tone;
 }
 
-/** Status of each stage of one service: Count → Production → Prep → Ready. */
+/** Status of each stage of one service: Count → Prep → Ready. */
 export function useServiceSteps(date: ISODate, meal: MealService): { steps: StepInfo[]; status: ReturnType<typeof ops.serviceStatus> } {
   const state = useAppState((s) => s);
   return useMemo(() => {
@@ -31,11 +31,6 @@ export function useServiceSteps(date: ISODate, meal: MealService): { steps: Step
         : st.count.status === "complete"
           ? { id: "count", label: "Count", href: `/stann/counts${q}`, status: `${st.count.total} done`, tone: "done" }
           : { id: "count", label: "Count", href: `/stann/counts${q}`, status: `${st.count.total} so far`, tone: "todo" };
-    const production: StepInfo = !st.production
-      ? { id: "production", label: "Production", href: `/stann/production${q}`, status: st.count ? "Not set up" : "After count", tone: "todo" }
-      : st.production.needsPortion > 0
-        ? { id: "production", label: "Production", href: `/stann/production${q}`, status: `${st.production.needsPortion} need size`, tone: "attention" }
-        : { id: "production", label: "Production", href: `/stann/production${q}`, status: `${st.production.lines} items`, tone: "done" };
     const prep: StepInfo = {
       id: "prep",
       label: "Prep",
@@ -50,7 +45,7 @@ export function useServiceSteps(date: ISODate, meal: MealService): { steps: Step
       status: st.temps.outOfRange ? `${st.temps.outOfRange} temp alert` : `${st.ready.done}/${st.ready.total}`,
       tone: st.temps.outOfRange ? "attention" : st.ready.total && st.ready.done === st.ready.total ? "done" : "todo",
     };
-    return { steps: [count, production, prep, ready], status: st };
+    return { steps: [count, prep, ready], status: st };
   }, [state, date, meal]);
 }
 
@@ -62,12 +57,12 @@ const TONE_CLS: Record<Tone, string> = {
 const TONE_MARK: Record<Tone, string> = { done: "✓", attention: "!", todo: "○" };
 const TONE_TEXT: Record<Tone, string> = { done: "done", attention: "needs attention", todo: "to do" };
 
-/** Compact step bar shown on top of Count, Production, Prep and Ready. */
+/** Compact step bar shown on top of Count, Prep and Ready. */
 export function ServiceFlow({ date, meal, current }: { date: ISODate; meal: MealService; current: FlowStep }) {
   const { steps } = useServiceSteps(date, meal);
   return (
     <nav aria-label="Service steps" className="no-print">
-      <ol className="grid grid-cols-4 gap-1">
+      <ol className="grid grid-cols-3 gap-1">
         {steps.map((s, i) => (
           <li key={s.id}>
             <Link

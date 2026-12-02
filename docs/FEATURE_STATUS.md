@@ -10,19 +10,19 @@
 | 4-week rotating menu, overrides, corrections, history | ✅ | |
 | Meal counting (event log, undo, corrections, unclear slips, modifications, review/complete) | ✅ | |
 | Write-your-own tally boxes | ✅ | |
-| Late admits / discharges / switches on open or finished counts, with reasons and a visible change list | ✅ | Count stays finished; Production updates live |
+| Late admits / discharges / switches on open or finished counts, with reasons and a visible change list | ✅ | Count stays finished; Today updates live |
 | Texture taps count the slip in the tally (grouped undo) | ✅ | |
 | Made-ahead prep: finishing ahead hides the other day's task and suggests the next step | ✅ | Untick restores |
 | Kitchen helper (rule-based checks on Count and Today) | ✅ | No AI, offline, nothing leaves the phone |
 | AI assistant (Claude) | ⬜ | Needs the owner's decision: API key + cost, and data would leave the phone — see roadmap |
 | Prep list built while counting (menu for today + 2 days, tap to add, check off) | ✅ | Replaced the Notes box |
-| IDDSI texture counters per entrée (L3–L7), level guide with a reference-only Drinks tab | ✅ | Counts what the slip says; feeds Production. Drinks not counted (cook doesn't handle them) |
+| IDDSI texture counters per entrée (L3–L7), level guide with a reference-only Drinks tab | ✅ | Counts what the slip says. Drinks not counted (cook doesn't handle them) |
 | Double-tap guard, compact mode, haptics (Android) | ✅ | iPhone can't vibrate |
 | Count by unit | ✅ | Off by default |
 | Special requests, daily regulars | ✅ | Fictional rooms only. Diet-check step is optional, off by default |
-| Separate texture meals (purée etc. that isn't the entrée), own tally + production line | ✅ | |
-| Production calculator (portions, yield, buffer, recipes, overrides) | ✅ | Portion sizes optional — lines show servings when eyeballed |
-| Prep from production, templates, suggestions | ✅ | |
+| Separate texture meals (purée etc. that isn't the entrée), own tally | ✅ | |
+| Production step (portion math) | ❌ Removed | Removed at the cook's request (2026-12-02). The math is still in `src/lib/production.ts` and its tests, unused by the UI; old links go to Today |
+| Prep templates, suggestions | ✅ | |
 | Service readiness checklist | ✅ | |
 | Temperature log with facility-configured limits | ✅ | Blank by default |
 | MealSuite / US Foods integration | ⬜ | Needs export files or API access from the facility; see roadmap |

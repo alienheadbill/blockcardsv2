@@ -133,15 +133,10 @@ These are not password-protected logins; real staff accounts need the server ver
 ## St. Ann's: from menu to service
 
 **Today** shows your current service (from your profile and the serving times in Reports → Kitchen settings)
-as four steps — **Count → Production → Prep → Ready** — each marked done / needs attention / to do, plus a
+as three steps — **Count → Prep → Ready** — each marked done / needs attention / to do, plus a
 "needs attention" list and what's coming up. The same step bar sits on top of each of those screens.
+(There used to be a Production step for portion math; it was removed at the cook's request — they eyeball it.)
 
-- **Production** shows servings per item straight from the count (including texture counts). Portion sizes
-  are optional — add one only when you want amounts: servings × portion size (+ optional extra %), the raw
-  amount to start with if you enter a cooked yield %, and how far to scale a linked recipe (portions and full
-  batches). Bold amounts are rounded **up** to something measurable; the exact number is shown beside them.
-  Portion sizes are remembered per dish. Changing servings or the final amount needs a reason and is logged.
-  **Send to prep list** adds one prep task per item with its quantities.
 - **Ready** has an editable service checklist and a temperature log. Temperature limits are blank until you
   enter your facility's approved limits (FDA Food Code reference values can be filled in, but you must confirm
   them). The app reports whether a reading is inside your limits; it never declares food safe.
@@ -157,19 +152,19 @@ as four steps — **Count → Production → Prep → Ready** — each marked do
    after — tap an item to add it to today's list, type your own, and check things off.
 4. **Texture meals that aren't the entrée** (e.g. a purée made from something else): tap Puréed / Minced & Moist /
    Soft & Bite-Sized under "Texture meals" at the top of the Textures card. Each counts a meal in its own tally;
-   tap ✎ to name what you made. It gets its own line on Production.
+   tap ✎ to name what you made. It shows in the count totals.
 5. **Textures (IDDSI)** that *are* the entrée: for a slip with a texture, tap Puréed (L4), Minced & Moist (L5) or Soft & Bite-Sized (L6)
    under the entrée **instead of** the big box — it counts the meal in the tally and marks the texture (Undo takes
    both back), as the slips say (Liquidised L3 and Easy to Chew L7 under "More levels"; "Level guide" explains each, with thickened-drink
    levels on a separate Drinks tab for reference only). These
-   texture counts show up on Production and prep tasks.
+   texture counts show up in the count totals.
 4. **Modifications**: tap a suggestion like "+ No bun – Sloppy Joe" or "+ No biscuit – Chicken Pot Pie"
    (or type your own) to count it. They never change the meal total.
 5. **Unclear slip** for anything you can't read — you'll pick the meal before finishing.
 6. **Late admissions and changes** — on an open *or finished* count, tap **Late admit / change**: Add, Remove or
    Switch a meal (with a texture if the slip has one), tap a reason (Late admission, Discharged / left,
    Changed their mind…), Save. A finished count stays finished; the change shows in **Changes** with its time and
-   reason, and Production, prep quantities and Today update on their own. (Counts older than the archive
+   reason, and Today updates on its own. (Counts older than the archive
    window can't be changed.)
 7. **Undo** reverses the last tap. **Manual correction** needs a reason. Everything is in the tap log.
 8. **Review & finish** shows totals per entrée and per unit, warns if a unit has no slips, and locks the count.

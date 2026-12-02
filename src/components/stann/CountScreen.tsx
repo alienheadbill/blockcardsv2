@@ -249,8 +249,8 @@ function ActiveCount({
         <div className="space-y-2">
           <Banner tone="info">
             This count is finished. Late admission or a change? Use the button below — the count stays finished and the change is logged.{" "}
-            <Link href={`/stann/production?date=${date}&meal=${meal}`} className="font-bold underline">
-              Production →
+            <Link href={`/stann/prep?date=${date}&meal=${meal}`} className="font-bold underline">
+              Prep →
             </Link>
           </Banner>
           {!session.archived && (

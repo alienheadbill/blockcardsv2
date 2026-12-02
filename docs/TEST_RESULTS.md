@@ -4,6 +4,14 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-02 — Production step removed
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ 130 passed |
+| E2E server build | ✅ 16 passed, 1 skipped (static-only) — St. Ann flow now checks the step bar has 3 steps (no Production), "Prep →" after finishing a count, and that an old Production link lands on Today |
+| E2E static build | ✅ **17 passed** |
+
 ## 2026-12-01 — Share a recipe page from Safari (free)
 
 | Suite | Result |
