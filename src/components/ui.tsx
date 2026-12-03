@@ -6,20 +6,20 @@ import { Icon } from "./Icon";
 
 // ───────────────────────── toasts ─────────────────────────
 
-type Toast = { id: number; kind: "error" | "info"; text: string };
+type Toast = { id: number; kind: "error" | "info"; text: string; action?: { label: string; run: () => void } };
 let toasts: Toast[] = [];
 let toastId = 0;
 const toastListeners = new Set<() => void>();
 const emitToasts = () => toastListeners.forEach((l) => l());
 
-export function toast(text: string, kind: Toast["kind"] = "info") {
+export function toast(text: string, kind: Toast["kind"] = "info", action?: Toast["action"]) {
   const id = ++toastId;
-  toasts = [...toasts, { id, kind, text }];
+  toasts = [...toasts, { id, kind, text, ...(action ? { action } : {}) }];
   emitToasts();
   setTimeout(() => {
     toasts = toasts.filter((t) => t.id !== id);
     emitToasts();
-  }, kind === "error" ? 6000 : 2500);
+  }, kind === "error" || action ? 6000 : 2500);
 }
 
 export function Toasts() {
@@ -41,7 +41,22 @@ export function Toasts() {
             t.kind === "error" ? "bg-danger text-white" : "bg-ink text-white"
           }`}
         >
-          {t.text}
+          <span className="flex items-center justify-between gap-3">
+            <span>{t.text}</span>
+            {t.action && (
+              <button
+                type="button"
+                className="shrink-0 rounded-lg bg-white/20 px-3 py-1.5 font-extrabold underline"
+                onClick={() => {
+                  t.action!.run();
+                  toasts = toasts.filter((x) => x.id !== t.id);
+                  emitToasts();
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
+          </span>
         </div>
       ))}
     </div>

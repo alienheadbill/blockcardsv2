@@ -4,6 +4,14 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-03 — Slide to move / delete prep tasks
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **133 passed** (new: move tomorrow's task to today and it counts as made ahead; a later day's suggestion added to today is used up; delete + Undo restores the task in place, no duplicates) |
+| E2E server build | ✅ 18 passed, 1 skipped (static-only) — new: real touch slides (CDP touch events) on the Prep tab (+ Today, slide → Today, slide → Delete → Undo, a tap still ticks) and on the Count screen's prep list |
+| E2E static build | ✅ **19 passed** |
+
 ## 2026-12-02 — Production step removed
 
 | Suite | Result |

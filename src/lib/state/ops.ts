@@ -233,6 +233,35 @@ export function deletePrepTask(state: AppState, ws: WorkspaceId, id: string): Ap
   return updateWorkspace(state, ws, (d) => ({ ...d, prep: d.prep.filter((t) => t.id !== id) }), { action: "prep.delete", detail: cur?.title ?? id });
 }
 
+/** Put a task back exactly where it was (Undo after a delete). */
+export function restorePrepTask(state: AppState, ws: WorkspaceId, task: P.PrepTask, index: number): AppState {
+  return updateWorkspace(
+    state,
+    ws,
+    (d) => (d.prep.some((t) => t.id === task.id) ? d : { ...d, prep: [...d.prep.slice(0, index), task, ...d.prep.slice(index)] }),
+    { action: "prep.restore", detail: task.title },
+  );
+}
+
+/**
+ * Move a task to another day's list — e.g. something added under tomorrow that you
+ * want to get ahead on today. It keeps what it's for, so doing it today counts as
+ * "made ahead" for its day.
+ */
+export function movePrepTask(state: AppState, ws: WorkspaceId, id: string, date: ISODate): AppState {
+  const cur = state.workspaces[ws].prep.find((t) => t.id === id);
+  if (!cur) throw new Error("Task not found");
+  return updateWorkspace(state, ws, (d) => ({ ...d, prep: d.prep.map((t) => (t.id === id ? { ...t, date } : t)) }), {
+    action: "prep.move",
+    detail: `${cur.title}: ${cur.date} → ${date}`,
+  });
+}
+
+/** Add a menu suggestion to a different day than its own (do it ahead today). */
+export function acceptSuggestionOn(state: AppState, ws: WorkspaceId, s: P.PrepSuggestion, date: ISODate): AppState {
+  return acceptSuggestion(state, ws, { ...s, date });
+}
+
 export function acceptSuggestion(state: AppState, ws: WorkspaceId, s: P.PrepSuggestion): AppState {
   return addPrepTask(state, ws, {
     date: s.date,

@@ -99,6 +99,13 @@ would stop opening on everyone's phone at once.
 - The app asks the phone to keep its data (persistent storage) where supported.
 - A live Home Screen *widget* isn't possible for a web app on iPhone; that would need an App Store app.
 
+## Fixing the prep list (slide left)
+
+Slide any prep task to the left — on the Prep tab, Today or the Count screen — to show **Today** (moves a task from
+another day onto today's list; it still counts as made ahead for its day) and **Delete** (with **Undo** in the message
+for a few seconds). On the Prep tab, menu suggestions under Tomorrow / Two Days Ahead have **+ Today** (do it ahead
+today — the usual choice) and **+ Thu** (put it on that day's list).
+
 ## Made-ahead prep
 
 Add something for a later day from the Prep list card (e.g. tomorrow's pizza) and tick it done: that day's
