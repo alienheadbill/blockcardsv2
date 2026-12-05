@@ -23,6 +23,8 @@
 | Separate texture meals (purée etc. that isn't the entrée), own tally | ✅ | |
 | Production step (portion math) | ❌ Removed | Removed at the cook's request (2026-12-02). The math is still in `src/lib/production.ts` and its tests, unused by the UI; old links go to Today |
 | Prep templates, suggestions | ✅ | Later days' suggestions: + Today (do ahead) or + that day |
+| Recipes for the menu (web-search links per dish), web search from the recipe search box | ✅ | Opens the phone's browser; nothing is sent by the app |
+| Pizza ideas (24 built-in, filter, Surprise me, save as a scalable card) | ✅ | |
 | Slide a prep task left → Today / Delete (Undo) | ✅ | Touch events, tested with simulated finger slides; not yet tried on a real iPhone |
 | Service readiness checklist | ✅ | |
 | Temperature log with facility-configured limits | ✅ | Blank by default |

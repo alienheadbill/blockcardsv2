@@ -157,7 +157,7 @@ const TITLE_JUNK =
 const ALLERGENS: [string, RegExp][] = [
   ["Milk", /\b(milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|cream|yogurt|buttermilk|half-and-half|whey)\b/i],
   ["Egg", /\beggs?\b|mayonnaise|\bmayo\b/i],
-  ["Wheat/Gluten", /\b(flour|bread|breadcrumbs?|panko|pasta|macaroni|noodles?|tortillas?|crackers?|biscuits?|couscous|barley|soy sauce|wheat)\b/i],
+  ["Wheat/Gluten", /\b(flour|bread|dough|pie crust|pizza crust|breadcrumbs?|panko|pasta|macaroni|noodles?|tortillas?|crackers?|biscuits?|couscous|barley|soy sauce|wheat)\b/i],
   ["Soy", /\b(soy|tofu|edamame|miso)\b/i],
   ["Peanuts", /\bpeanuts?\b/i],
   ["Tree nuts", /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia)\b/i],

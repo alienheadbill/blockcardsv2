@@ -4,6 +4,16 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-05 — Recipes for the menu, pizza ideas
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **137 passed** (new: all 24 pizza ideas become valid, saveable, scalable cards with dough counted as wheat; readable steps; dish ↔ saved-recipe matching; search links) |
+| E2E server build | ✅ 20 passed, 1 skipped (static-only) — new: Surprise me, filter, save an idea → opens as a recipe and the idea then links to it, no outside requests; menu finder lists this week's dishes with Google search links that open in a new tab; search box offers web search |
+| E2E static build | ✅ **21 passed** |
+
+Also fixed: "dough", "pie crust" and "pizza crust" now count as Wheat/Gluten in the allergen check for pasted and shared recipes.
+
 ## 2026-12-03 — Slide to move / delete prep tasks
 
 | Suite | Result |

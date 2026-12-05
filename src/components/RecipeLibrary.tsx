@@ -5,6 +5,7 @@ import { makeRecipe, scaleRecipe, searchRecipes, type Recipe } from "@/lib/recip
 import { ALL_UNITS, type UnitMode } from "@/lib/recipes/units";
 import { ConverterSheet, type ConvertPreset } from "./Converter";
 import { PasteRecipeSheet } from "./PasteRecipe";
+import { MenuRecipeFinder, PizzaIdeas, SearchButtons } from "./RecipeIdeas";
 import { SharedRecipeButton } from "./SharedRecipe";
 import * as ops from "@/lib/state/ops";
 import { useAppState } from "@/lib/state/store";
@@ -21,6 +22,11 @@ export function RecipeLibrary({ ws, defaultPortions, showCost = false }: { ws: W
   const openId = params.get("r");
   const open = openId ? recipes.find((r) => r.id === openId) : undefined;
   const [pasting, setPasting] = useState(false);
+  const [finding, setFinding] = useState<null | "menu" | "pizza">(null);
+  const openFromIdeas = (id: string) => {
+    setFinding(null);
+    go(id);
+  };
   const results = useMemo(() => searchRecipes(recipes, q), [recipes, q]);
   const go = (id: string | null) => router.push(id ? `${pathname}?r=${id}` : pathname, { scroll: true });
 
@@ -51,6 +57,24 @@ export function RecipeLibrary({ ws, defaultPortions, showCost = false }: { ws: W
           setEditing(draft);
         }}
       />
+      <div className="grid grid-cols-2 gap-2">
+        {ws === "stann" && (
+          <Button variant="outline" onClick={() => setFinding("menu")}>
+            🔍 Recipes for the menu
+          </Button>
+        )}
+        <Button variant="outline" className={ws === "stann" ? "" : "col-span-2"} onClick={() => setFinding("pizza")}>
+          🍕 Pizza ideas
+        </Button>
+      </div>
+      {ws === "stann" && <MenuRecipeFinder open={finding === "menu"} onClose={() => setFinding(null)} onOpenRecipe={openFromIdeas} />}
+      <PizzaIdeas ws={ws} open={finding === "pizza"} onClose={() => setFinding(null)} onOpenRecipe={openFromIdeas} />
+      {q.trim().length > 2 && (
+        <div className="rounded-xl border border-dashed border-line p-2">
+          <p className="mb-1 text-sm font-semibold">Find “{q.trim()}” recipes on the web</p>
+          <SearchButtons dish={q.trim()} />
+        </div>
+      )}
       {results.length === 0 ? (
         <Empty>{recipes.length ? "No recipes match." : "No recipes yet — add your first one."}</Empty>
       ) : (

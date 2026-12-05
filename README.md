@@ -75,6 +75,16 @@ Safari and hands over the site's schema.org Recipe data — the exact name, serv
 most recipe sites publish for search engines — plus the page text as a fallback. Because it reads the open page, sites
 that block downloads still work. Steps are split one action per step but not reworded. Android: use Paste a recipe.
 
+## Finding recipes and ideas (free, no AI)
+
+- **🔍 Recipes for the menu** (St. Ann's → Recipes): every dish on your menu for the next week (or 4 weeks) that has no
+  recipe yet, with **🔍 Recipes** and **🔍 For 50** (large-batch) buttons that open a web search in the phone's browser.
+  Dishes you already have a recipe for are listed separately and open it. Found one? Share → Add to Blockcards → 📥.
+- Typing a dish in the recipe search box also offers the two web searches.
+- **🍕 Pizza ideas** (every workspace): 24 combinations written for the app — Classic, Meaty, Veggie, Something
+  different, Breakfast — with 🎲 Surprise me. **+ Save to my recipes** makes a normal card for one 16-inch pizza
+  (8 slices) that scales like any recipe. Nothing is fetched; allergens still need checking against labels.
+
 ## Getting the app (iPhone & Android)
 
 Send people to **https://alienheadbill.github.io/blockcardsv2/install/** (or the "📲 Get the app" button on the
