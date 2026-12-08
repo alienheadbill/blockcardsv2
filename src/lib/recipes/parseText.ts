@@ -14,7 +14,19 @@ export interface ParsedRecipe {
   warnings: string[];
 }
 
-const FRACTIONS: Record<string, string> = { "½": " 1/2", "⅓": " 1/3", "⅔": " 2/3", "¼": " 1/4", "¾": " 3/4", "⅛": " 1/8", "⅜": " 3/8", "⅝": " 5/8", "⅞": " 7/8", "⅕": " 1/5", "⅙": " 1/6" };
+const FRACTIONS: Record<string, string> = {
+  "½": " 1/2",
+  "⅓": " 1/3",
+  "⅔": " 2/3",
+  "¼": " 1/4",
+  "¾": " 3/4",
+  "⅛": " 1/8",
+  "⅜": " 3/8",
+  "⅝": " 5/8",
+  "⅞": " 7/8",
+  "⅕": " 1/5",
+  "⅙": " 1/6",
+};
 
 /** unit words as they appear on recipe sites → the app's units */
 const UNIT_WORDS: [RegExp, string][] = [
@@ -73,9 +85,54 @@ export interface ParsedIngredient {
 }
 
 /** Read one ingredient line, e.g. "1 ½ cups shredded cheddar (about 6 oz), divided". */
+/** Words that mean "no real measurement": "a dash of sage", "nutmeg, to taste". */
+const UNMEASURED =
+  /(to taste|as needed|for serving|for garnish|optional|a dash|a pinch|a sprinkle|a splash|a handful|a little)/i;
+const SEASONING =
+  /\b(salt|pepper|nutmeg|ginger|sage|turmeric|cinnamon|paprika|cumin|oregano|thyme|basil|garlic powder|onion powder|parsley|rosemary|seasoning|spices?|chili powder|cayenne|allspice|dill|bay leaf|herbs?|mustard powder|celery salt|old bay|mrs\.? dash)\b/i;
+
+/** "Chicken Broth" / "Half/Half" (typed in Title Case) → "chicken broth"; leaves "BBQ sauce", "iPhone" alone. */
+function tidyName(name: string): string {
+  if (/^[A-Z][a-z]+(?:[\s/&-]+[A-Z]?[a-z]+)*$/.test(name))
+    return name.toLowerCase();
+  return /^[A-Z][A-Z]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+}
+
+/** Is this ingredient written without a real amount ("to taste", "a dash")? Those don't scale. */
+export function isUnmeasured(i: { unit: string; note?: string }): boolean {
+  return (
+    i.unit === "pinch" &&
+    !!i.note &&
+    new RegExp(`^${UNMEASURED.source}`, "i").test(i.note)
+  );
+}
+
 export function parseIngredient(line: string): ParsedIngredient | null {
   let s = line.trim().replace(/(\d)-(\d+\/\d+)/g, "$1 $2"); // "1-3/4 cups" is 1 3/4, not a range
   if (!s) return null;
+  // "A dash of sage", "a pinch of nutmeg"
+  const loose = s.match(
+    /^(a|an|one)\s+(dash|pinch|sprinkle|splash|handful|little)\s+(?:of\s+)?(.+)$/i,
+  );
+  if (loose)
+    return {
+      qty: 1,
+      unit: "pinch",
+      name: tidyName(loose[3]!.trim()),
+      note: `a ${loose[2]!.toLowerCase()}`,
+    };
+  // amount written after the name: "Half/Half 1/2 Gal", "Chicken broth - 1 gal"
+  if (!QTY_RE.test(s)) {
+    const tail = s.match(
+      new RegExp(
+        String.raw`^(.*?[A-Za-z)].*?)[\s,:-]+(${QTY.slice(1, -1)}(?:\s*(?:-|–|to)\s*${QTY.slice(1, -1)})?)\s*([A-Za-z.]+(?:\s+oz)?)?\.?$`,
+      ),
+    );
+    if (tail && (!tail[3] || toUnit(tail[3])))
+      s = `${tail[2]} ${tail[3] ?? ""} ${tail[1]!.trim()}`
+        .replace(/\s+/g, " ")
+        .trim();
+  }
   const notes: string[] = [];
   // pull out parentheticals: "(14.5 oz)", "(about 2 medium)"
   s = s.replace(/\(([^)]*)\)/g, (_, inner: string) => {
@@ -87,10 +144,19 @@ export function parseIngredient(line: string): ParsedIngredient | null {
   const m = s.match(QTY_RE);
   if (!m) {
     // no amount: "salt and pepper to taste", "cooking spray"
-    const name = s.replace(/,?\s*(to taste|as needed|for serving|for garnish|optional)\.?$/i, "").trim();
-    const why = s.match(/(to taste|as needed|for serving|for garnish|optional)/i)?.[1]?.toLowerCase() ?? "as needed";
+    const name = s
+      .replace(new RegExp(String.raw`,?\s*${UNMEASURED.source}\.?$`, "i"), "")
+      .trim();
     const n = name || s;
-    return { qty: 1, unit: "pinch", name: n.charAt(0).toLowerCase() + n.slice(1), note: [why, ...notes].join("; ") };
+    const why =
+      s.match(UNMEASURED)?.[1]?.toLowerCase() ??
+      (SEASONING.test(n) ? "to taste" : "as needed");
+    return {
+      qty: 1,
+      unit: "pinch",
+      name: tidyName(n),
+      note: [why, ...notes].join("; "),
+    };
   }
   let qty = num(m[1]!);
   if (m[2]) notes.unshift(`${m[1]!.trim()}–${m[2]!.trim()}`);
@@ -119,15 +185,26 @@ export function parseIngredient(line: string): ParsedIngredient | null {
     notes.push(`${m[1]!.trim()} stick${qty === 0.5 ? "" : "s"}`);
   }
 
-  const name = rest.replace(/\s+/g, " ").replace(/^[-–,]\s*/, "").trim();
+  const name = rest
+    .replace(/\s+/g, " ")
+    .replace(/^[-–,]\s*/, "")
+    .trim();
   if (!name) return null;
-  return { qty, unit, name: name.charAt(0).toLowerCase() + name.slice(1), ...(notes.length ? { note: notes.join("; ") } : {}) };
+  return {
+    qty,
+    unit,
+    name: tidyName(name),
+    ...(notes.length ? { note: notes.join("; ") } : {}),
+  };
 }
 
 const ING_HEAD = /^(ingredients?|you('|’)?ll need|what you need)\b[\s:]*$/i;
-const STEP_HEAD = /^(instructions?|directions?|method|preparation|steps|how to make( it)?|procedure)\b[\s:]*$/i;
-const END_HEAD = /^(notes?|tips?|nutrition( facts| information)?|storage|faq|reviews?|comments?|equipment)\b[\s:]*$/i;
-const JUNK = /^(print( recipe)?|pin( recipe)?|jump to recipe|save( recipe)?|rate (this )?recipe|share|advertisement|ad|video|watch|servings?\s*$|\d+\s*(reviews?|ratings?|comments?)|course:|cuisine:|keyword:|author:|calories:|https?:\/\/\S+)$/i;
+const STEP_HEAD =
+  /^(instructions?|directions?|method|preparation|steps|how to make( it)?|procedure)\b[\s:]*$/i;
+const END_HEAD =
+  /^(notes?|tips?|nutrition( facts| information)?|storage|faq|reviews?|comments?|equipment)\b[\s:]*$/i;
+const JUNK =
+  /^(print( recipe)?|pin( recipe)?|jump to recipe|save( recipe)?|rate (this )?recipe|share|advertisement|ad|video|watch|servings?\s*$|\d+\s*(reviews?|ratings?|comments?)|course:|cuisine:|keyword:|author:|calories:|https?:\/\/\S+)$/i;
 const STEP_NUM = /^(step\s*)?\d+[.)]\s*|^step\s*\d+\s*:?\s*/i;
 
 /**
@@ -137,13 +214,18 @@ const STEP_NUM = /^(step\s*)?\d+[.)]\s*|^step\s*\d+\s*:?\s*/i;
  */
 function minutesFrom(text: string, word: "prep" | "cook" | "total"): number {
   const lines = text.split("\n").map((l) => l.trim());
-  const label = new RegExp(`^${word}(aration)?(\\s*time)?\\b|\\b${word}\\s*time\\b`, "i");
+  const label = new RegExp(
+    `^${word}(aration)?(\\s*time)?\\b|\\b${word}\\s*time\\b`,
+    "i",
+  );
   const i = lines.findIndex((l) => label.test(l));
   if (i < 0) return 0;
   const joined = lines.slice(i, i + 3).join(" ");
   const m = joined.match(label)!;
   let rest = joined.slice((m.index ?? 0) + m[0].length);
-  const next = rest.search(/\b(prep|cook|total|servings?|serves|yields?|course|cuisine|ingredients)\b/i);
+  const next = rest.search(
+    /\b(prep|cook|total|servings?|serves|yields?|course|cuisine|ingredients)\b/i,
+  );
   if (next >= 0) rest = rest.slice(0, next);
   const h = rest.match(/(\d+)\s*(hours?|hrs?|h)\b/i);
   const mi = rest.match(/(\d+)\s*(minutes?|mins?|m)\b/i);
@@ -155,25 +237,46 @@ const TITLE_JUNK =
   /^(skip to (main )?content|skip to (the )?recipe|jump to (recipe|video)|menu|search|home|about( me| us)?|contact( us)?|recipes|blog|shop|subscribe|newsletter|log ?in|sign (in|up)|close|toggle navigation|main navigation|primary menu|cookie|privacy|accept|this post may contain affiliate links.*|posted on .*|published .*|updated .*|by [a-z .]+|leave a comment|\d+ comments?)$/i;
 
 const ALLERGENS: [string, RegExp][] = [
-  ["Milk", /\b(milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|cream|yogurt|buttermilk|half-and-half|whey)\b/i],
+  [
+    "Milk",
+    /\b(milk|cheese|cheddar|mozzarella|parmesan|ricotta|butter|cream|yogurt|buttermilk|half-and-half|whey)\b/i,
+  ],
   ["Egg", /\beggs?\b|mayonnaise|\bmayo\b/i],
-  ["Wheat/Gluten", /\b(flour|bread|dough|pie crust|pizza crust|breadcrumbs?|panko|pasta|macaroni|noodles?|tortillas?|crackers?|biscuits?|couscous|barley|soy sauce|wheat)\b/i],
+  [
+    "Wheat/Gluten",
+    /\b(flour|bread|dough|pie crust|pizza crust|breadcrumbs?|panko|pasta|macaroni|noodles?|tortillas?|crackers?|biscuits?|couscous|barley|soy sauce|wheat)\b/i,
+  ],
   ["Soy", /\b(soy|tofu|edamame|miso)\b/i],
   ["Peanuts", /\bpeanuts?\b/i],
-  ["Tree nuts", /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia)\b/i],
-  ["Fish", /\b(fish|salmon|tuna|cod|haddock|tilapia|anchov(y|ies)|worcestershire)\b/i],
-  ["Shellfish", /\b(shrimp|crab|lobster|clams?|mussels?|scallops?|oysters?)\b/i],
+  [
+    "Tree nuts",
+    /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamia)\b/i,
+  ],
+  [
+    "Fish",
+    /\b(fish|salmon|tuna|cod|haddock|tilapia|anchov(y|ies)|worcestershire)\b/i,
+  ],
+  [
+    "Shellfish",
+    /\b(shrimp|crab|lobster|clams?|mussels?|scallops?|oysters?)\b/i,
+  ],
   ["Sesame", /\b(sesame|tahini)\b/i],
 ];
 
 const EQUIPMENT: [string, RegExp][] = [
   ["Oven", /\b(oven|bake|roast|broil)\b/i],
-  ["Stovetop", /\b(stove|medium heat|high heat|low heat|simmer|boil|saut[eé])\b/i],
+  [
+    "Stovetop",
+    /\b(stove|medium heat|high heat|low heat|simmer|boil|saut[eé])\b/i,
+  ],
   ["Skillet", /\b(skillet|frying pan|saut[eé] pan)\b/i],
   ["Saucepan", /\bsauce ?pan\b/i],
   ["Stock pot", /\b(stock ?pot|large pot|dutch oven)\b/i],
   ["Sheet pan", /\b(sheet pan|baking sheet|cookie sheet)\b/i],
-  ["Baking dish", /\b(baking dish|casserole dish|9x13|hotel pan|loaf pan|muffin (tin|pan))\b/i],
+  [
+    "Baking dish",
+    /\b(baking dish|casserole dish|9x13|hotel pan|loaf pan|muffin (tin|pan))\b/i,
+  ],
   ["Mixing bowl", /\bbowl\b/i],
   ["Whisk", /\bwhisk\b/i],
   ["Blender / food processor", /\b(blender|food processor|immersion)\b/i],
@@ -187,9 +290,25 @@ function guessCategory(title: string, ingredients: string): string {
   if (/\b(salad|slaw)\b/.test(t)) return "Salad";
   if (/\b(sandwich|burger|wrap|panini|sub)\b/.test(t)) return "Sandwich";
   // savory meats beat dessert words: "Chicken Pot Pie", "Shepherd's Pie" are entrées
-  if (/\b(chicken|turkey|beef|pork|ham|sausage|fish|salmon|shrimp|meat|lamb|shepherd)/.test(`${t} ${ingredients.toLowerCase()}`) && !/\b(cookies?|brownies?|cake)\b/.test(t)) return "Entrée";
-  if (/\b(cake|cookies?|pie|brownies?|pudding|cobbler|crisp|bars?|frosting|dessert)\b/.test(t)) return "Dessert";
-  if (/\b(pancakes?|waffles?|omelet|frittata|breakfast|french toast|granola)\b/.test(t)) return "Breakfast";
+  if (
+    /\b(chicken|turkey|beef|pork|ham|sausage|fish|salmon|shrimp|meat|lamb|shepherd)/.test(
+      `${t} ${ingredients.toLowerCase()}`,
+    ) &&
+    !/\b(cookies?|brownies?|cake)\b/.test(t)
+  )
+    return "Entrée";
+  if (
+    /\b(cake|cookies?|pie|brownies?|pudding|cobbler|crisp|bars?|frosting|dessert)\b/.test(
+      t,
+    )
+  )
+    return "Dessert";
+  if (
+    /\b(pancakes?|waffles?|omelet|frittata|breakfast|french toast|granola)\b/.test(
+      t,
+    )
+  )
+    return "Breakfast";
   if (/\b(salad|slaw)\b/.test(t)) return "Salad";
   if (/\b(sandwich|burger|wrap|panini|sub)\b/.test(t)) return "Sandwich";
   if (/\b(bread|muffins?|biscuits?|rolls?|scones?)\b/.test(t)) return "Bread";
@@ -199,15 +318,25 @@ function guessCategory(title: string, ingredients: string): string {
 }
 
 /** Sort pasted recipe text into a draft card. Throws if nothing usable was found. */
-export function parseRecipeText(raw: string, sourceUrl = "", titleHint = ""): ParsedRecipe {
+export function parseRecipeText(
+  raw: string,
+  sourceUrl = "",
+  titleHint = "",
+): ParsedRecipe {
   let text = raw.replace(/\r/g, "");
   for (const [f, r] of Object.entries(FRACTIONS)) text = text.split(f).join(r);
   text = text.replace(/(\d)\s+(\d\/\d)/g, "$1 $2").replace(/ /g, " ");
   const lines = text
     .split("\n")
-    .map((l) => l.replace(/^[\s•·*▢□☐◻▪●○✓✔-]+/, "").replace(/\s+/g, " ").trim())
+    .map((l) =>
+      l
+        .replace(/^[\s•·*▢□☐◻▪●○✓✔-]+/, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
     .filter((l) => l && !JUNK.test(l));
-  if (lines.length < 2) throw new Error("Paste the whole recipe — the ingredients and the steps.");
+  if (lines.length < 2)
+    throw new Error("Paste the whole recipe — the ingredients and the steps.");
 
   const warnings: string[] = [];
   const ingStart = lines.findIndex((l) => ING_HEAD.test(l));
@@ -224,12 +353,16 @@ export function parseRecipeText(raw: string, sourceUrl = "", titleHint = ""): Pa
     before = lines.slice(0, ingStart);
     // no steps heading: ingredients run while lines look like ingredients
     const after = lines.slice(ingStart + 1);
-    const cut = after.findIndex((l) => !QTY_RE.test(l) && l.split(" ").length > 8);
+    const cut = after.findIndex(
+      (l) => !QTY_RE.test(l) && l.split(" ").length > 8,
+    );
     ingLines = cut < 0 ? after : after.slice(0, cut);
     stepLines = cut < 0 ? [] : after.slice(cut);
   } else {
     // no headings at all: lines starting with an amount are ingredients, longer sentences are steps
-    warnings.push("No “Ingredients” heading was found, so the ingredients were guessed.");
+    warnings.push(
+      "No “Ingredients” heading was found, so the ingredients were guessed.",
+    );
     let started = false;
     for (const l of lines) {
       if (QTY_RE.test(l) && l.split(" ").length <= 14) {
@@ -250,7 +383,10 @@ export function parseRecipeText(raw: string, sourceUrl = "", titleHint = ""): Pa
   let section = "";
   for (const l of ingLines) {
     if (/:$/.test(l) && !QTY_RE.test(l)) {
-      section = l.replace(/:$/, "").replace(/^for\s+(the\s+)?/i, "").trim();
+      section = l
+        .replace(/:$/, "")
+        .replace(/^for\s+(the\s+)?/i, "")
+        .trim();
       continue;
     }
     const p = parseIngredient(l);
@@ -258,30 +394,66 @@ export function parseRecipeText(raw: string, sourceUrl = "", titleHint = ""): Pa
       unread.push(l);
       continue;
     }
-    const note = [p.note, section && `for the ${section.toLowerCase()}`].filter(Boolean).join("; ");
-    ingredients.push(note ? [p.qty, p.unit, p.name, note] : [p.qty, p.unit, p.name]);
+    const note = [p.note, section && `for the ${section.toLowerCase()}`]
+      .filter(Boolean)
+      .join("; ");
+    ingredients.push(
+      note ? [p.qty, p.unit, p.name, note] : [p.qty, p.unit, p.name],
+    );
   }
-  if (!ingredients.length) throw new Error("Couldn't find any ingredients. Make sure the copied text includes the ingredient list.");
-  if (unread.length) warnings.push(`${unread.length} ingredient line(s) couldn't be read: ${unread.slice(0, 3).join("; ")}`);
+  if (!ingredients.length)
+    throw new Error(
+      "Couldn't find any ingredients. Make sure the copied text includes the ingredient list.",
+    );
+  if (unread.length)
+    warnings.push(
+      `${unread.length} ingredient line(s) couldn't be read: ${unread.slice(0, 3).join("; ")}`,
+    );
 
   const steps = stepLines
     .filter((l) => !/:$/.test(l) || l.split(" ").length > 6)
     .map((l) => l.replace(STEP_NUM, "").trim())
     .filter((l) => l.length > 2);
-  if (!steps.length) warnings.push("No steps were found — add them in the editor.");
+  if (!steps.length)
+    warnings.push("No steps were found — add them in the editor.");
 
   const title =
     titleHint ||
-    (before.find((l) => l.split(" ").length <= 12 && !TITLE_JUNK.test(l) && !/^(prep|cook|total|serves|servings|yield|makes|by )\b/i.test(l) && !/\d+\s*(min|hr|hour)/i.test(l)) ??
+    (before.find(
+      (l) =>
+        l.split(" ").length <= 12 &&
+        !TITLE_JUNK.test(l) &&
+        !/^(prep|cook|total|serves|servings|yield|makes|by )\b/i.test(l) &&
+        !/\d+\s*(min|hr|hour)/i.test(l),
+    ) ??
       "Pasted recipe");
-  const servings = Number(text.match(/(serves|servings|yield|yields|makes)\s*:?\s*(about\s*)?(\d+)/i)?.[3] ?? 0);
-  if (!servings) warnings.push("Servings weren't found — set the yield so scaling works.");
+  const servings = Number(
+    text.match(
+      /(serves|servings|yield|yields|makes)\s*:?\s*(about\s*)?(\d+)/i,
+    )?.[3] ?? 0,
+  );
+  if (!servings)
+    warnings.push("Servings weren't found — set the yield so scaling works.");
   const prep = minutesFrom(text, "prep");
   const cook = minutesFrom(text, "cook");
   const total = minutesFrom(text, "total") || prep + cook;
 
-  const aheadNotes = extra.filter((l) => /\b(ahead|make-ahead|store|refrigerat|freez|reheat)\b/i.test(l)).join(" ");
-  const recipe = buildCard({ title, servings, prep, total, ingredients, steps, aheadNotes, url: sourceUrl, by: "paste" });
+  const aheadNotes = extra
+    .filter((l) =>
+      /\b(ahead|make-ahead|store|refrigerat|freez|reheat)\b/i.test(l),
+    )
+    .join(" ");
+  const recipe = buildCard({
+    title,
+    servings,
+    prep,
+    total,
+    ingredients,
+    steps,
+    aheadNotes,
+    url: sourceUrl,
+    by: "paste",
+  });
   return { recipe, warnings };
 }
 
@@ -300,7 +472,8 @@ export function houseStyleSteps(steps: string[]): string[] {
     let cur = "";
     for (const sentence of sentences) {
       if (!cur) cur = sentence;
-      else if (sentence.length < 20) cur = `${cur} ${sentence}`; // "Drain." stays with its step
+      else if (sentence.length < 20)
+        cur = `${cur} ${sentence}`; // "Drain." stays with its step
       else {
         out.push(cur);
         cur = sentence;
@@ -330,9 +503,18 @@ export function buildCard(input: {
   const steps = houseStyleSteps(input.steps);
   const all = `${ingredients.map((i) => i[2]).join(" ")} `;
   const allergens = ALLERGENS.filter(([, re]) => re.test(all)).map(([n]) => n);
-  const equipment = EQUIPMENT.filter(([, re]) => re.test(steps.join(" "))).map(([n]) => n);
-  const hasProtein = /\b(chicken|turkey|beef|pork|ham|sausage|bacon|fish|salmon|shrimp|eggs?|meat|lamb)\b/i.test(all);
-  const safetyCheckpoints = hasProtein ? ["Check the internal temperature against your facility's standard and log it."] : [];
+  const equipment = EQUIPMENT.filter(([, re]) => re.test(steps.join(" "))).map(
+    ([n]) => n,
+  );
+  const hasProtein =
+    /\b(chicken|turkey|beef|pork|ham|sausage|bacon|fish|salmon|shrimp|eggs?|meat|lamb)\b/i.test(
+      all,
+    );
+  const safetyCheckpoints = hasProtein
+    ? [
+        "Check the internal temperature against your facility's standard and log it.",
+      ]
+    : [];
   const name = title.replace(/\s*recipe$/i, "").trim() || "Pasted recipe";
   const recipe = makeRecipe({
     name,
@@ -349,5 +531,12 @@ export function buildCard(input: {
     allergens,
     source: "user",
   });
-  return { ...recipe, importedFrom: { url: input.url.trim(), at: new Date().toISOString(), by: input.by } };
+  return {
+    ...recipe,
+    importedFrom: {
+      url: input.url.trim(),
+      at: new Date().toISOString(),
+      by: input.by,
+    },
+  };
 }

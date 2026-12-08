@@ -53,6 +53,13 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## Typing your own recipe
+
+Recipes → **+ New**. Write ingredients the way you'd write them on paper — "2.5 lb cooked chicken (diced)",
+"3-4 zucchini", "half & half 1/2 gal" (amount at the end is fine), "black pepper" (no amount = to taste),
+"a dash of sage". Seasonings without an amount show as "to taste" / "a dash" and don't scale; a range like
+"3-4" scales as a range (15–20 at five times the batch).
+
 ## Paste a recipe (free, no AI)
 
 Recipes → **📋 Paste a recipe**. On the recipe website, copy the recipe (title through the last step — the site's

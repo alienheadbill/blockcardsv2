@@ -4,6 +4,14 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-08 — Recipes typed the way a cook writes them
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **140 passed** (new: the cook's own squash soup list — 16 lines incl. "3-4 Zucchini", "Half/Half 1/2 Gal", "Black pepper", "A dash of sage" — all read; unmeasured items don't scale; ranges scale; "BBQ sauce" keeps its capitals) |
+| E2E server build | ✅ 21 passed, 1 skipped (static-only) — new: type that recipe in + New, save, see "to taste" / "a dash", 3–4 → 15–20 at 50 portions, edit and save again |
+| E2E static build | ✅ **22 passed** |
+
 ## 2026-12-05 — Recipes for the menu, pizza ideas
 
 | Suite | Result |

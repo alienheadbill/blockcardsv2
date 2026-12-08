@@ -69,6 +69,7 @@
 | "Get the app" page: iPhone/Android steps, Android Install button, QR code, share/copy link | ✅ |
 | Home Screen widget | ⛔ not possible for web apps on iOS (needs a native App Store app) |
 | Multi-device sync, logins | ⬜ needs a server; not in the public demo |
+| Recipe editor accepts ingredients as written (ranges, amount last, no amount = to taste, "a dash of"); unmeasured items don't scale; ranges scale | ✅ | |
 | Paste a recipe → sorted into a card (on the phone, free, no AI) | ✅ |
 | Share a recipe page from Safari (free iPhone Shortcut) → one tap saves it | ✅ in tests; ⚠ Shortcut not yet tried on a real iPhone |
 | AI features | ⛔ the cook doesn't want a paid API; an AI recipe import was built and then removed at their request |

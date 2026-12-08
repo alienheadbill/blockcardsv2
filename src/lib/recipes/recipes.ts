@@ -1,5 +1,5 @@
 import { newId, nowISO } from "../ids";
-import { formatAmount, scaleQuantity, type UnitMode } from "./units";
+import { formatAmount, formatQty, scaleQuantity, type UnitMode } from "./units";
 
 export interface Ingredient {
   id: string;
@@ -49,6 +49,14 @@ export function scaleRecipe(recipe: Recipe, portions: number, mode: UnitMode | b
     factor,
     ingredients: recipe.ingredients.map((ing) => {
       const s = scaleQuantity(ing.qty, ing.unit, factor, mode);
+      // "3-4 zucchini" → the range scales too ("15–20 each"), instead of "15 each (3–4)"
+      const range = ing.note?.match(/^(\d+(?:\.\d+)?)\s*–\s*(\d+(?:\.\d+)?)$/);
+      if (range && s.unit === ing.unit && ing.qty === Number(range[1])) {
+        const lo = Number(range[1]) * factor;
+        const hi = Number(range[2]) * factor;
+        const { note: _n, ...rest } = ing;
+        return { ...rest, qty: s.qty, unit: s.unit, display: `${formatQty(lo)}–${formatQty(hi)}${s.unit === "each" ? "" : ` ${s.unit}`}` };
+      }
       return { ...ing, qty: s.qty, unit: s.unit, display: formatAmount(s.qty, s.unit) };
     }),
   };
