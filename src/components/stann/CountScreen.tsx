@@ -253,6 +253,12 @@ function ActiveCount({
               Prep →
             </Link>
           </Banner>
+          <Link
+            href={`/stann/serve?date=${date}&meal=${meal}`}
+            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent text-lg font-extrabold text-accent-ink"
+          >
+            🍽 Serving mode
+          </Link>
           {!session.archived && (
             <Button size="lg" className="w-full" onClick={() => setAdjustOpen(true)}>
               + Late admit / change

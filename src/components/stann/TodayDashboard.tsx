@@ -169,6 +169,10 @@ function ServiceCommand({ state, date, meal, now }: { state: AppState; date: ISO
       </header>
 
       <div className="space-y-3 p-4">
+        <Link href={`/stann/serve${q}`} className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-accent px-3 text-lg font-extrabold text-accent-ink">
+          🍽 Serving mode
+          <span className="text-sm font-semibold">(screen stays on)</span>
+        </Link>
         <Link href={`/stann/menu${q}`} className="block rounded-xl bg-surface-2 p-3">
           {entrees.length ? (
             <>

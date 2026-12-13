@@ -4,6 +4,16 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-13 — Serving mode
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ 140 passed |
+| E2E server build | ✅ 23 passed, 1 skipped (static-only) — new: count + request → Serving mode shows total, per-entrée counts, texture chip, add-on, request; tick-off saved ("1 of 1 out"); wake lock requested, re-requested after the app is hidden, released on Done (wake lock is simulated — Chromium in CI has none); phone without wake lock gets the explanation |
+| E2E static build | ✅ **24 passed**; /stann/serve is in the offline precache |
+
+**Not tested:** a real iPhone actually staying awake.
+
 ## 2026-12-08 — Recipes typed the way a cook writes them
 
 | Suite | Result |
