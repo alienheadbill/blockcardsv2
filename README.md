@@ -169,7 +169,7 @@ as three steps — **Count → Prep → Ready** — each marked done / needs att
 
 **🍽 Serving mode** (on Today, and on the Count screen once the count is finished) fills the screen with big type
 for the service: the total, each entrée's count with its textures (e.g. "2 Chicken Pot Pie · 1 Puréed"), texture
-meals, add-ons like "No biscuit", and that service's requests by room. Tap a request to tick it off as it goes out
+meals, add-ons like "No biscuit", and that service's requests — the same dish grouped together ("3 × Grilled cheese · 2 left"), one-offs after. Tap a request to tick it off as it goes out
 ("3 of 7 out"); ticks are saved. The screen stays on while it's open (Screen Wake Lock — iPhone Home Screen apps need
 iOS 18.4+, Safari 16.4+; the header says whether it's working). **Done** leaves and lets the screen sleep again.
 

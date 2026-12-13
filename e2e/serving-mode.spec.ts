@@ -85,3 +85,24 @@ test("serving mode on a phone that can't keep the screen on says so", async ({ p
   await expect(page.getByText(/No count for dinner yet/)).toBeVisible();
   await expect(page.getByText(/Auto-Lock/)).toBeVisible();
 });
+
+test("the same dish is grouped together with how many are left", async ({ page }) => {
+  await page.goto(`/stann/counts${Q}`);
+  await page.getByRole("button", { name: /Start counting dinner/ }).click();
+  for (const [room, item] of [["Demo 101", "Grilled cheese"], ["Demo 102", "Ham sandwich"], ["Demo 103", "grilled cheese"], ["Demo 104", "Grilled Cheese "]]) {
+    await page.getByRole("button", { name: "+ Request" }).click();
+    await page.getByRole("textbox", { name: "Room" }).fill(room!);
+    await page.getByLabel("Requested item").fill(item!);
+    await page.getByRole("button", { name: "Add request" }).click();
+  }
+  await page.goto(`/stann/serve${Q}`);
+  const group = page.getByRole("group", { name: "3 × Grilled cheese" });
+  await expect(group.getByRole("checkbox")).toHaveCount(3);
+  await expect(group.getByRole("heading")).toContainText("3 left");
+  await group.getByRole("checkbox").first().click();
+  await expect(group.getByRole("heading")).toContainText("2 left");
+  await expect(page.getByRole("group", { name: "Other requests" }).getByRole("checkbox")).toHaveCount(1);
+  // grouped dishes come before the one-offs
+  const order = await page.getByRole("region", { name: "Requests" }).getByRole("checkbox").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")!.split(":")[0]));
+  expect(order).toEqual(["Demo 101", "Demo 103", "Demo 104", "Demo 102"]);
+});
