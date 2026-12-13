@@ -101,7 +101,7 @@ export function ServingMode() {
                   meals{session.status !== "complete" && <span className="ml-1 text-sm font-bold text-warn">· still counting</span>}
                 </p>
               </div>
-              <ul className="grid grid-cols-1 gap-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {tiles.map((o) => {
                   const n = sum.byChoice[o.key] ?? 0;
                   const tx = textures[o.key] ?? [];
@@ -151,28 +151,31 @@ export function ServingMode() {
           {requests.length === 0 ? (
             <p className="rounded-2xl border-2 border-dashed border-line p-4 text-center text-lg text-muted">No requests for {MEAL_LABELS[meal].toLowerCase()}.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {requests.map((r) => {
                 const out = r.status === "served";
                 return (
-                  <li key={r.id}>
+                  <li key={r.id} className="flex">
                     <button
                       type="button"
                       role="checkbox"
                       aria-checked={out}
                       aria-label={`${r.identifier}: ${r.quantity > 1 ? `${r.quantity} × ` : ""}${r.item}${out ? " — served" : ""}`}
                       onClick={() => toggleServed(r)}
-                      className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-2 p-3 text-left ${out ? "border-ok/50 bg-ok-soft" : "border-line bg-surface"}`}
+                      className={`flex w-full items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left ${out ? "border-ok/50 bg-ok-soft" : "border-line bg-surface"}`}
                     >
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-2xl font-black ${out ? "border-ok bg-ok text-white" : "border-ink/60"}`}>{out ? "✓" : ""}</span>
-                      <span className="w-20 shrink-0 text-2xl font-black tabular-nums">{r.identifier}</span>
-                      <span className={`min-w-0 flex-1 ${out ? "text-muted line-through" : ""}`}>
-                        <span className="block text-xl font-bold leading-tight">
-                          {r.quantity > 1 && `${r.quantity} × `}
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 text-2xl font-black ${out ? "border-ok bg-ok text-white" : "border-ink/50 bg-surface"}`}>
+                        {out ? "✓" : ""}
+                      </span>
+                      <span className={`min-w-0 flex-1 ${out ? "opacity-60" : ""}`}>
+                        {/* who → what → notes, the same on every card whatever the name length */}
+                        <span className="block break-words text-xl font-extrabold leading-snug">{r.identifier}</span>
+                        <span className={`block break-words text-lg font-semibold leading-snug ${out ? "line-through" : ""}`}>
+                          {r.quantity > 1 && <span className="font-extrabold">{r.quantity} × </span>}
                           {r.item}
                         </span>
                         {(r.notes || r.unit || r.verification === "flagged") && (
-                          <span className="block text-base text-muted">
+                          <span className="mt-0.5 block break-words text-base leading-snug text-muted">
                             {[r.unit, r.notes, r.verification === "flagged" ? `⚠ ${r.flagReason || "flagged for review"}` : ""].filter(Boolean).join(" · ")}
                           </span>
                         )}
