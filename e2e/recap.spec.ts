@@ -34,6 +34,14 @@ test("monthly recap adds up the month's counts and requests", async ({ page }) =
   const wk = page.locator("details", { hasText: "Week 2" }).first();
   await expect(wk).toContainText("Nov 15 – Nov 21");
   await expect(wk).toHaveAttribute("open", "");
+  // day by day: Monday shows dinner's numbers and the requests; Tuesday shows nothing
+  const mon = wk.getByRole("listitem", { name: "Mon, Nov 16" });
+  await expect(mon).toContainText("2Vegetable Frittata");
+  await expect(mon).toContainText("1 Puréed");
+  await expect(mon).toContainText("Requests: 2 Grilled cheese (Demo 101, Demo 102)");
+  await expect(wk.getByRole("listitem", { name: "Tue, Nov 17" })).toContainText("—");
+  await wk.getByText("Week totals ▾").click();
+  await expect(wk.getByRole("list", { name: "Ordered this week" })).toContainText("Chicken Pot Pie");
 
   // other months / meals
   await page.getByRole("button", { name: "Lunch" }).click();

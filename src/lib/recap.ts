@@ -6,7 +6,7 @@
 import * as C from "./counting";
 import { addDays, dayOfWeek, type ISODate } from "./dates";
 import { rotationPosition } from "./menu/rotation";
-import type { MealService } from "./menu/types";
+import { MEAL_SERVICES, type MealService } from "./menu/types";
 import type { AppState } from "./state/model";
 import { seasonFor } from "./state/ops";
 
@@ -42,6 +42,12 @@ export interface RecapWeek extends RecapBlock {
   end: ISODate;
   /** Menu rotation week (1–4) for this calendar week, or null if the rotation isn't set. */
   rotationWeek: number | null;
+  /** Every day of the week (inside the month), each meal that was counted or had requests. */
+  days: RecapDay[];
+}
+export interface RecapDay {
+  date: ISODate;
+  meals: ({ meal: MealService } & RecapBlock)[];
 }
 export interface MonthRecap {
   month: string; // "2026-12"
@@ -206,8 +212,20 @@ export function monthRecap(
       end,
       rotationWeek: pos?.week ?? null,
       ...block(state, start, end, meals),
+      days: dayList(start, end).map((date) => ({
+        date,
+        meals: (meals ?? MEAL_SERVICES)
+          .map((m) => ({ meal: m, ...block(state, date, date, [m]) }))
+          .filter((x) => x.services > 0 || x.requestCount > 0),
+      })),
     });
     sunday = addDays(sunday, 7);
   }
   return { month, first, last, weeks, total: block(state, first, last, meals) };
+}
+
+function dayList(from: ISODate, to: ISODate): ISODate[] {
+  const out: ISODate[] = [];
+  for (let x = from; x <= to; x = addDays(x, 1)) out.push(x);
+  return out;
 }

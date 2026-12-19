@@ -10,6 +10,7 @@ import {
   shiftMonth,
   type MonthRecap,
   type RecapBlock,
+  type RecapDay,
 } from "@/lib/recap";
 import { useAppState } from "@/lib/state/store";
 import { Icon } from "../Icon";
@@ -166,11 +167,21 @@ export function RecapScreen() {
                   </span>
                 </span>
               </summary>
-              <div className="border-t border-line p-4">
-                {w.services === 0 && w.requestCount === 0 ? (
-                  <Empty>Nothing this week.</Empty>
-                ) : (
-                  <BlockView b={w} label="this week" />
+              <div className="border-t border-line">
+                <ul aria-label={`Days, week of ${range(w.start, w.end)}`}>
+                  {w.days.map((day) => (
+                    <DayView key={day.date} day={day} showMeal={!meal} />
+                  ))}
+                </ul>
+                {(w.services > 0 || w.requestCount > 0) && (
+                  <details className="border-t border-line">
+                    <summary className="cursor-pointer list-none px-4 py-3 font-bold text-primary">
+                      Week totals ▾
+                    </summary>
+                    <div className="px-4 pb-4">
+                      <BlockView b={w} label="this week" />
+                    </div>
+                  </details>
                 )}
               </div>
             </details>
@@ -182,6 +193,87 @@ export function RecapScreen() {
         </>
       )}
     </div>
+  );
+}
+
+/** One day: each meal's counts and requests, compact enough to scan a week at a glance. */
+function DayView({ day, showMeal }: { day: RecapDay; showMeal: boolean }) {
+  const [wd, rest] = formatShort(day.date).split(", ") as [string, string];
+  return (
+    <li
+      className="border-b border-line px-4 py-3 last:border-b-0"
+      aria-label={formatShort(day.date)}
+    >
+      <div className="flex items-baseline gap-2">
+        <span className="w-10 shrink-0 font-extrabold">{wd}</span>
+        <span className="text-sm font-semibold text-muted">{rest}</span>
+        {day.meals.length === 0 && (
+          <span className="ml-auto text-sm text-muted">—</span>
+        )}
+      </div>
+      {day.meals.map((m) => (
+        <div key={m.meal} className="mt-1 pl-12">
+          {showMeal && (
+            <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
+              {MEAL_LABELS[m.meal]}
+              {m.services > 0 && ` · ${m.meals} meals`}
+            </p>
+          )}
+          {m.dishes.length > 0 && (
+            <ul className="leading-snug">
+              {m.dishes.map((d) => (
+                <li key={d.name} className="flex gap-2">
+                  <span className="w-8 shrink-0 text-right font-black tabular-nums">
+                    {d.total}
+                  </span>
+                  <span>
+                    {d.name}
+                    {Object.entries(d.textures).map(([lvl, n]) => (
+                      <span
+                        key={lvl}
+                        className="ml-1 inline-block whitespace-nowrap rounded-full bg-accent-soft px-1.5 text-xs font-bold"
+                      >
+                        {n} {iddsi(lvl).short}
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!showMeal && m.services > 0 && m.dishes.length > 1 && (
+            <p className="mt-0.5 flex gap-2 border-t border-line pt-0.5 text-sm font-bold">
+              <span className="w-8 shrink-0 text-right tabular-nums">
+                {m.meals}
+              </span>
+              <span>meals</span>
+            </p>
+          )}
+          {m.addOns.length > 0 && (
+            <p className="text-sm text-muted">
+              {m.addOns.map((x) => `${x.total} × ${x.label}`).join(" · ")}
+            </p>
+          )}
+          {m.requests.length > 0 && (
+            <p className="mt-0.5 text-sm">
+              <span className="font-bold">Requests:</span>{" "}
+              {m.requests.map((r, i) => (
+                <span key={r.item}>
+                  {i > 0 && " · "}
+                  <strong>{r.qty}</strong> {r.item}{" "}
+                  <span className="text-muted">
+                    ({r.who.map((w) => w.identifier).join(", ")})
+                  </span>
+                </span>
+              ))}
+            </p>
+          )}
+          {m.services === 0 && (
+            <p className="text-sm text-muted">Not counted</p>
+          )}
+        </div>
+      ))}
+    </li>
   );
 }
 

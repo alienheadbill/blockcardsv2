@@ -55,6 +55,14 @@ describe("monthly recap", () => {
       { name: "Pot Pie", total: 7, textures: { f4: 1 }, days: 1 },
       { name: "Grilled Chicken", total: 4, textures: {}, days: 1 },
     ]);
+    // ...and split into days, each meal on its own
+    expect(wk2.days.map((d) => d.date)).toEqual(["2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21"]);
+    const mon = wk2.days[1]!;
+    expect(mon.meals.map((m) => m.meal)).toEqual(["dinner"]);
+    expect(mon.meals[0]).toMatchObject({ meals: 11, requestCount: 1 });
+    expect(mon.meals[0]!.dishes.map((d) => [d.name, d.total])).toEqual([["Pot Pie", 7], ["Grilled Chicken", 4]]);
+    expect(wk2.days[2]!.meals).toEqual([]); // nothing on Tuesday
+    expect(r.weeks[4]!.days.map((d) => d.date)).toEqual(["2026-11-29", "2026-11-30"]); // clipped to the month
     // whole month: the same dish written two ways is one line; October is left out
     expect(r.total).toMatchObject({ services: 2, meals: 19, requestCount: 4 });
     expect(r.total.dishes.map((d) => [d.name, d.total, d.days])).toEqual([

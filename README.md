@@ -177,7 +177,9 @@ iOS 18.4+, Safari 16.4+; the header says whether it's working). **Done** leaves 
 
 Reports → **📅 Monthly recap**: pick a month (‹ ›) and All meals or one meal. You get the month's totals (meals,
 services counted, requests), then **Whole month** and **Week by week** (Sunday–Saturday, labelled with the menu
-rotation week, e.g. "Week 2 · Nov 15 – Nov 21"). Each shows what was **ordered** (every entrée/tally box with its
+rotation week, e.g. "Week 2 · Nov 15 – Nov 21"). Each week lists **every day**, and under each day each meal's
+counts (every tally box with its number and textures, the meal total) and its requests with who asked — pick one
+meal (e.g. Dinner) to see just that. **Week totals** and **Whole month** show what was **ordered** (every entrée/tally box with its
 total, how many days it was on, and texture counts), add-ons like "No biscuit", and **requests** (item, how many,
 how many times and how many people — tap to see who). Print it or download a CSV. Same dish written two ways
 ("Grilled Chicken" / "grilled chicken") is one line.
