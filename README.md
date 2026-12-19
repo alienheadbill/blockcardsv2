@@ -173,6 +173,15 @@ meals, add-ons like "No biscuit", and that service's requests — the same dish 
 ("3 of 7 out"); ticks are saved. The screen stays on while it's open (Screen Wake Lock — iPhone Home Screen apps need
 iOS 18.4+, Safari 16.4+; the header says whether it's working). **Done** leaves and lets the screen sleep again.
 
+## Monthly recap
+
+Reports → **📅 Monthly recap**: pick a month (‹ ›) and All meals or one meal. You get the month's totals (meals,
+services counted, requests), then **Whole month** and **Week by week** (Sunday–Saturday, labelled with the menu
+rotation week, e.g. "Week 2 · Nov 15 – Nov 21"). Each shows what was **ordered** (every entrée/tally box with its
+total, how many days it was on, and texture counts), add-ons like "No biscuit", and **requests** (item, how many,
+how many times and how many people — tap to see who). Print it or download a CSV. Same dish written two ways
+("Grilled Chicken" / "grilled chicken") is one line.
+
 ## Counting a stack of slips
 
 1. **Counts** opens on Dinner. The tally boxes are pre-written from the menu ("Vegetable Frittata",

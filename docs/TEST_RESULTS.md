@@ -4,6 +4,16 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-19 — Monthly recap
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **143 passed** (new: month bounds incl. leap February; Nov 2026 splits into 5 Sunday–Saturday weeks labelled rotation weeks 4,1,2,3,4; per-week and month totals; same dish written two ways merged; textures; add-ons; requests by item with who/how many; cancelled requests and other meals left out; other months left out) |
+| E2E server build | ✅ 25 passed, 1 skipped (static-only) — new: count + requests → Reports → Monthly recap shows totals, dishes with texture, requests with who; Week 2 labelled and open; meal filter; month navigation; CSV content |
+| E2E static build | ✅ **26 passed**; /stann/recap is in the offline precache |
+
+Also fixed: the old Production link's redirect to Today was dropped about 1 time in 3 (router called before the page was ready); it now uses a plain page replace — 5/5 runs pass.
+
 ## 2026-12-13 — Serving mode
 
 | Suite | Result |
