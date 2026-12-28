@@ -72,6 +72,12 @@ export const workspaceSchemas = {
     productionDefaults: z.record(z.string(), z.looseObject({ bufferPct: z.number() })),
     readiness: z.record(z.string(), z.looseObject({ checked: z.record(z.string(), z.string()) })),
     temps: arr(z.looseObject({ id: z.string(), date: iso, meal, item: z.string(), kind: z.string(), tempF: z.number().min(-40).max(500) })),
+    ordering: z.looseObject({
+      vendor: z.string(),
+      days: arr(z.number().int().min(0).max(6)),
+      items: arr(z.looseObject({ id: z.string(), name: z.string(), par: z.number().min(0), unit: z.string(), onHand: z.number().min(0).nullable() })),
+      orders: arr(z.looseObject({ id: z.string(), date: iso, lines: arr(z.looseObject({ itemId: z.string(), name: z.string(), qty: z.number() })) })),
+    }),
     standingRequests: arr(z.looseObject({ id: z.string(), meal, identifier: z.string(), item: z.string(), active: z.boolean() })),
     requests: arr(
       z.looseObject({

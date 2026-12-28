@@ -1,4 +1,5 @@
 "use client";
+import * as O from "@/lib/ordering";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { addDays, formatLong, formatShort, localToday, type ISODate } from "@/lib/dates";
@@ -81,6 +82,18 @@ export function TodayDashboard() {
             </Link>
           </Banner>
         )
+      )}
+
+      {O.isOrderDay(today, d.ordering.days) && !d.ordering.orders.some((o) => o.date === today) && (
+        <Link href="/stann/order" className="flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 border-accent bg-accent-soft/60 px-4 font-extrabold">
+          <span>
+            🛒 {d.ordering.vendor} order day
+            <span className="block text-sm font-semibold text-muted">
+              {d.ordering.items.length ? "Count and send the order" : "Set up your order list"}
+            </span>
+          </span>
+          <span aria-hidden>›</span>
+        </Link>
       )}
 
       {profile.meals.length > 1 && (

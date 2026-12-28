@@ -26,6 +26,7 @@ export const WORKSPACES: Record<WorkspaceId, WorkspaceConfig> = {
       { href: "/stann/counts", label: "Counts", icon: "tally" },
       { href: "/stann/prep", label: "Prep", icon: "check" },
       { href: "/stann/menu", label: "Menu", icon: "menu" },
+      { href: "/stann/order", label: "Order", icon: "cart" },
       { href: "/stann/recipes", label: "Recipes", icon: "book" },
       { href: "/stann/reports", label: "Reports", icon: "chart" },
     ],

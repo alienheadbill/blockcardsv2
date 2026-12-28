@@ -4,6 +4,14 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-28 — Ordering (US Foods, Mon/Wed/Fri)
+
+| Suite | Result |
+|---|---|
+| Unit tests | ✅ **150 passed** (new: next order day incl. Sat → Mon; Friday is the weekend order; order back to par rounded up; Friday par; typed-over amount and reset; order text; place order saves history and clears overrides; order-guide CSV with quoted commas, tab-pasted rows, plain names; duplicate items skipped; schema 6 → 7 migration adds the list; workspace backup keeps it) |
+| E2E server build | ✅ 27 passed, 1 skipped (static-only) — new: Today's order-day reminder → import a CSV → add an item with a Friday par → count (1.5 cases → order 3) → +1 → review → copy (exact text) → mark ordered → past orders → reminder gone, counts kept after reload; Friday uses the weekend par; turning Friday off moves the next order to Monday |
+| E2E static build | ✅ **28 passed**; /stann/order is in the offline precache |
+
 ## 2026-12-19 — Monthly recap
 
 | Suite | Result |

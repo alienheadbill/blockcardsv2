@@ -12,12 +12,13 @@ import type { PrepTask, PrepTemplate } from "../prep";
 import { makeRecipe, starterRecipes, type Recipe } from "../recipes/recipes";
 import type { SpecialRequest, StandingRequest } from "../requests";
 import type { CustomConversion } from "../recipes/convert";
+import { DEFAULT_ORDERING, type OrderingData } from "../ordering";
 import type { ProductionDefault, ProductionPlan } from "../production";
 import { DEFAULT_CHECKLIST, NO_RULES, type ChecklistItem, type ReadinessRecord, type TempEntry, type TempRules } from "../readiness";
 import { defaultProfiles, PROFILE_PRESETS, profileFromPreset, type Profile } from "../profiles";
 import type { WorkspaceId } from "../workspaces";
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export interface AuditEvent {
   id: string;
@@ -100,6 +101,8 @@ export interface StAnnData extends Common {
   /** Checklist state per service (key = date|meal). */
   readiness: Record<string, ReadinessRecord>;
   temps: TempEntry[];
+  /** Supplier (US Foods) inventory list, order days and placed orders. */
+  ordering: OrderingData;
 }
 
 export interface TruckMenuItem {
@@ -240,6 +243,7 @@ export function initialState(): AppState {
     productionDefaults: {},
     readiness: {},
     temps: [],
+    ordering: structuredClone(DEFAULT_ORDERING),
     templates: [
       {
         id: newId("tpl"),
@@ -350,6 +354,11 @@ export function migrate(raw: any): any {
       st.settings.tempRulesConfirmed ??= null;
     }
     raw.schemaVersion = 6;
+  }
+  if (raw.schemaVersion === 6) {
+    const st = raw.workspaces?.stann;
+    if (st) st.ordering ??= structuredClone(DEFAULT_ORDERING);
+    raw.schemaVersion = 7;
   }
   return raw;
 }

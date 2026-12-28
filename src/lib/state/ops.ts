@@ -11,6 +11,7 @@ import * as P from "../prep";
 import { reviseRecipe, type Recipe } from "../recipes/recipes";
 import { convert, dimensionOf } from "../recipes/units";
 import * as R from "../requests";
+import * as O from "../ordering";
 import * as PR from "../production";
 import * as RD from "../readiness";
 import type { WorkspaceId } from "../workspaces";
@@ -792,4 +793,82 @@ export function serviceStatus(state: AppState, date: ISODate, meal: MealService)
       open: requests.filter((r) => r.status !== "served").length,
     },
   };
+}
+
+// ───────────────────────── supplier ordering (St. Ann) ─────────────────────────
+
+function updateOrdering(state: AppState, fn: (o: O.OrderingData) => O.OrderingData, audit?: { action: string; detail: string }): AppState {
+  return updateWorkspace(state, "stann", (d) => ({ ...d, ordering: fn(d.ordering) }), audit);
+}
+
+export function saveOrderItem(state: AppState, input: Partial<O.OrderItem> & { name: string }): AppState {
+  const item = O.createOrderItem(input);
+  return updateOrdering(
+    state,
+    (o) => ({ ...o, items: o.items.some((i) => i.id === item.id) ? o.items.map((i) => (i.id === item.id ? item : i)) : [...o.items, item] }),
+    { action: "order.item", detail: item.name },
+  );
+}
+
+export function deleteOrderItem(state: AppState, id: string): AppState {
+  const cur = state.workspaces.stann.ordering.items.find((i) => i.id === id);
+  return updateOrdering(state, (o) => ({ ...o, items: o.items.filter((i) => i.id !== id) }), { action: "order.item.delete", detail: cur?.name ?? id });
+}
+
+/** Record a count (null clears it). Changing the count drops any typed-over order amount. */
+export function setOnHand(state: AppState, id: string, onHand: number | null): AppState {
+  if (onHand != null && (!Number.isFinite(onHand) || onHand < 0)) throw new Error("Count must be 0 or more");
+  return updateOrdering(state, (o) => ({
+    ...o,
+    items: o.items.map((i) => (i.id === id ? { ...i, onHand, orderOverride: null, ...(onHand == null ? {} : { countedAt: nowISO() }) } : i)),
+  }));
+}
+
+export function setOrderOverride(state: AppState, id: string, qty: number | null): AppState {
+  if (qty != null && (!Number.isInteger(qty) || qty < 0)) throw new Error("Order a whole number, 0 or more");
+  return updateOrdering(state, (o) => ({ ...o, items: o.items.map((i) => (i.id === id ? { ...i, orderOverride: qty } : i)) }));
+}
+
+export function setOrderSettings(state: AppState, settings: { vendor?: string; days?: number[] }): AppState {
+  if (settings.days && !settings.days.length) throw new Error("Pick at least one order day");
+  return updateOrdering(state, (o) => ({ ...o, ...(settings.vendor != null ? { vendor: settings.vendor.trim() || "Supplier" } : {}), ...(settings.days ? { days: [...settings.days].sort() } : {}) }), {
+    action: "order.settings",
+    detail: JSON.stringify(settings),
+  });
+}
+
+/** Add many items at once (from an order guide). Items already on the list (same product # or name) are skipped. */
+export function importOrderItems(state: AppState, list: Partial<O.OrderItem>[]): { state: AppState; added: number; skipped: number } {
+  const have = state.workspaces.stann.ordering.items;
+  const seen = new Set(have.flatMap((i) => [i.productNumber && `#${i.productNumber}`, i.name.toLowerCase()].filter(Boolean) as string[]));
+  const fresh: O.OrderItem[] = [];
+  let skipped = 0;
+  for (const x of list) {
+    if (!x.name?.trim()) continue;
+    const keys = [x.productNumber && `#${x.productNumber}`, x.name.trim().toLowerCase()].filter(Boolean) as string[];
+    if (keys.some((k) => seen.has(k))) {
+      skipped++;
+      continue;
+    }
+    keys.forEach((k) => seen.add(k));
+    fresh.push(O.createOrderItem({ ...x, name: x.name }));
+  }
+  const next = updateOrdering(state, (o) => ({ ...o, items: [...o.items, ...fresh] }), { action: "order.import", detail: `${fresh.length} item(s)` });
+  return { state: next, added: fresh.length, skipped };
+}
+
+/** Save the order for `date` as placed and clear typed-over amounts (counts stay as they were). */
+export function placeOrder(state: AppState, date: ISODate, note = ""): AppState {
+  const data = state.workspaces.stann.ordering;
+  const lines = O.orderLines(data, date);
+  if (!lines.length) throw new Error("Nothing to order yet — count the items first");
+  const order: O.PlacedOrder = { id: newId("po"), date, vendor: data.vendor, lines, note: note.trim(), placedAt: nowISO() };
+  return updateOrdering(state, (o) => ({ ...o, orders: [order, ...o.orders.filter((x) => x.date !== date)], items: o.items.map((i) => ({ ...i, orderOverride: null })) }), {
+    action: "order.placed",
+    detail: `${date}: ${lines.length} line(s)`,
+  });
+}
+
+export function deletePlacedOrder(state: AppState, id: string): AppState {
+  return updateOrdering(state, (o) => ({ ...o, orders: o.orders.filter((x) => x.id !== id) }), { action: "order.delete", detail: id });
 }

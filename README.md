@@ -8,7 +8,7 @@ Three separately themed workspaces with their own data:
 
 | Workspace | Theme | Screens |
 |---|---|---|
-| **St. Ann Rehabilitation** | navy & gold | Today · Counts · Prep · Menu · Recipes · Reports |
+| **St. Ann Rehabilitation** | navy & gold | Today · Counts · Prep · Menu · Order · Recipes · Reports |
 | **Stop N Chop** (food truck) | charcoal & orange | Orders · Prep · Menu · Stock · Recipes · Reports |
 | **Home Kitchen** | sage & cream | Recipes · Meal Plan · Shopping · Pantry |
 
@@ -172,6 +172,24 @@ for the service: the total, each entrée's count with its textures (e.g. "2 Chic
 meals, add-ons like "No biscuit", and that service's requests — the same dish grouped together ("3 × Grilled cheese · 2 left"), one-offs after. Tap a request to tick it off as it goes out
 ("3 of 7 out"); ticks are saved. The screen stays on while it's open (Screen Wake Lock — iPhone Home Screen apps need
 iOS 18.4+, Safari 16.4+; the header says whether it's working). **Done** leaves and lets the screen sleep again.
+
+## Ordering (US Foods)
+
+The **Order** tab keeps St. Ann's supplier order list and does the order count. Order days are **Mon / Wed / Fri**
+(change them under Items → Supplier & order days); on an order day **Today** shows a reminder until the order is
+marked as ordered.
+
+- **Items**: name, product # and pack (optional), what you count in (case, each, bag…), where it's stored (Freezer,
+  Cooler, Dry, Paper & chemicals), **par** (what to have on hand after a delivery) and an optional **Friday par**
+  for the weekend. Add them one at a time, **Import list** (an order-guide CSV exported from US Foods, rows pasted
+  from a spreadsheet, or one name per line — columns are found by their headings; duplicates are skipped), or
+  start from a sample list.
+- **Count & order**: grouped by storage area. Type what's on hand (½ cases are fine); the order is what gets you
+  back to par, rounded up (Friday uses the Friday par). − / + changes it; "Changed from 2 · Undo".
+- **Review order** → **Copy order** (text to type into the US Foods app or text to someone), **Spreadsheet** (CSV
+  with product #s) → **Mark as ordered**. **Past orders** keeps each order.
+
+The app doesn't connect to US Foods (there's no free way to); you still place the order in their app or website.
 
 ## Monthly recap
 
