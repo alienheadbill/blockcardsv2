@@ -4,6 +4,10 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-28 — Recipe from a photo
+
+Unit **153 passed** (new: a made-up recipe card as Live Text copies it — lines broken at the card's edge, "1⁄2" with a fraction slash, unnumbered directions — gives name, servings, times, 6 ingredients with "Italian / sausage" and "marinara / sauce" rejoined, 7 house-style steps; joining rules keep one-line steps and "salt and pepper" separate). E2E 29 passed + 1 static-only skipped; static **30 passed** (new: photo text on the clipboard → one tap → saved with the photo note, no outside requests; nothing copied → how-to). **Not tested:** a real iPhone photo / Live Text.
+
 ## 2026-12-28 — Ordering: Mon/Wed/Fri are delivery days, ordered the day before
 
 Unit 151 passed (next delivery you can still order for + due date for 0/1/2 days ahead, Sat → order Sun for Mon, Thursday's order is for Friday, schema 7 → 8 adds "order the day before"); E2E 27 passed + 1 static-only skipped (Tuesday: Today says "Order today for Wed's US Foods delivery", header shows due date; Thursday's order for Friday uses the weekend par; no Friday truck → order Sunday for Monday; 2 days ahead).

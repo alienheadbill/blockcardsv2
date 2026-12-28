@@ -53,6 +53,14 @@ npm run typecheck
 npm run build && npm run test:e2e   # Playwright: walks the release checklist on an iPhone-sized screen
 ```
 
+## Recipe from a photo (free, no AI)
+
+Recipes → **📷 Add a recipe from a photo**. The iPhone reads the words itself (Live Text — built in, free, on the
+phone): in the **Camera**, point at the recipe → tap the Live Text button → **Copy All** (or open a photo in
+**Photos** → Live Text → Select All → Copy), then tap the button and the recipe is saved and opened with a note to
+check it. Optional one-tap Shortcut: Take Photo → Extract Text from Image → Copy to Clipboard. Lines the photo broke
+at the edge of the card are joined back together. Printed recipes work best; Android: Google Lens → Copy text.
+
 ## Typing your own recipe
 
 Recipes → **+ New**. Write ingredients the way you'd write them on paper — "2.5 lb cooked chicken (diced)",

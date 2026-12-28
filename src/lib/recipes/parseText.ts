@@ -318,12 +318,34 @@ function guessCategory(title: string, ingredients: string): string {
 }
 
 /** Sort pasted recipe text into a draft card. Throws if nothing usable was found. */
+/**
+ * Join lines a photo (or a narrow column) broke in two. Steps: a line that starts in
+ * lowercase continues the previous one. Ingredients are stricter (a lowercase line can be
+ * its own ingredient, "salt and pepper"): when the line before ends in a comma, hyphen,
+ * "and" / "or" or an open bracket, or the line is just a word or two ("sausage").
+ */
+export function joinWrapped(lines: string[], ingredients: boolean): string[] {
+  const out: string[] = [];
+  for (const l of lines) {
+    const prev = out[out.length - 1];
+    const startsLower = /^[a-z(]/.test(l) && !STEP_NUM.test(l);
+    const prevOpen = prev != null && (/[,(-]$|\b(and|or|of|with|to|the|a)$/i.test(prev) || (prev.split("(").length > prev.split(")").length));
+    // a stray word or two in lowercase ("sausage", "sauce") finishes the ingredient above it
+    const tail = /^[a-z]/.test(l) && l.split(" ").length <= 2 && !SEASONING.test(l) && !UNMEASURED.test(l);
+    const join = prev != null && !/:$/.test(prev) && (ingredients ? (prevOpen || tail) && !QTY_RE.test(l) : startsLower || /-$/.test(prev));
+    if (join) out[out.length - 1] = /-$/.test(prev!) && /^[a-z]/.test(l) ? prev!.slice(0, -1) + l : `${prev} ${l}`;
+    else out.push(l);
+  }
+  return out;
+}
+
 export function parseRecipeText(
   raw: string,
   sourceUrl = "",
   titleHint = "",
 ): ParsedRecipe {
   let text = raw.replace(/\r/g, "");
+  text = text.replace(/\u2044/g, "/"); // "1⁄2" (fraction slash, common in photo text) → "1/2"
   for (const [f, r] of Object.entries(FRACTIONS)) text = text.split(f).join(r);
   text = text.replace(/(\d)\s+(\d\/\d)/g, "$1 $2").replace(/ /g, " ");
   const lines = text
@@ -372,6 +394,10 @@ export function parseRecipeText(
       else stepLines.push(l);
     }
   }
+  // Text read from a photo breaks lines at the edge of the card: a line starting in
+  // lowercase (or after a hyphen) continues the line before it.
+  stepLines = joinWrapped(stepLines, false);
+  ingLines = joinWrapped(ingLines, true);
   // stop at Notes / Nutrition
   const endAt = stepLines.findIndex((l) => END_HEAD.test(l));
   const extra = endAt >= 0 ? stepLines.slice(endAt + 1) : [];
@@ -497,7 +523,7 @@ export function buildCard(input: {
   steps: string[];
   aheadNotes: string;
   url: string;
-  by: "paste" | "share";
+  by: "paste" | "share" | "photo";
 }): Recipe {
   const { title, servings, prep, total, ingredients, aheadNotes } = input;
   const steps = houseStyleSteps(input.steps);

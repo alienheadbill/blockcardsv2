@@ -37,7 +37,7 @@ export interface Recipe {
   /** Optional cost per portion pieces used by the food-truck workspace. */
   costPerBatch?: number;
   /** Set when the recipe was sorted from pasted text — the cook checks it before trusting it. */
-  importedFrom?: { url: string; at: string; by: "paste" | "share" };
+  importedFrom?: { url: string; at: string; by: "paste" | "share" | "photo" };
   versions: RecipeVersion[];
   updatedAt: string;
 }

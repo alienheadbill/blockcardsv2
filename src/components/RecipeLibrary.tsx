@@ -12,7 +12,7 @@ import { ALL_UNITS, type UnitMode } from "@/lib/recipes/units";
 import { ConverterSheet, type ConvertPreset } from "./Converter";
 import { PasteRecipeSheet } from "./PasteRecipe";
 import { MenuRecipeFinder, PizzaIdeas, SearchButtons } from "./RecipeIdeas";
-import { SharedRecipeButton } from "./SharedRecipe";
+import { PhotoRecipeButton, SharedRecipeButton } from "./SharedRecipe";
 import * as ops from "@/lib/state/ops";
 import { useAppState } from "@/lib/state/store";
 import type { WorkspaceId } from "@/lib/workspaces";
@@ -87,6 +87,16 @@ export function RecipeLibrary({
           // saved straight away (no extra steps); it opens so the cook can glance at it
           const ok = act((s) =>
             ops.saveRecipe(s, ws, recipe, "Added from a shared page"),
+          );
+          if (ok) go(recipe.id);
+          return ok;
+        }}
+      />
+      <PhotoRecipeButton
+        onAdded={(recipe) => {
+          // saved straight away (no extra steps); it opens so the cook can glance at it
+          const ok = act((s) =>
+            ops.saveRecipe(s, ws, recipe, "Added from a photo"),
           );
           if (ok) go(recipe.id);
           return ok;
@@ -233,11 +243,14 @@ function RecipeDetail({
           {recipe.versions.length > 0 &&
             ` · revision ${recipe.versions.length + 1}`}
         </p>
-        {recipe.importedFrom?.by === "share" &&
+        {(recipe.importedFrom?.by === "share" ||
+          recipe.importedFrom?.by === "photo") &&
           recipe.versions.length === 0 && (
             <p className="mt-2 rounded-lg bg-warn-soft px-2 py-1 text-sm font-semibold text-warn">
-              Added from a shared page — give the amounts, servings and steps a
-              quick check. Tap Edit to fix anything.
+              {recipe.importedFrom.by === "photo"
+                ? "Added from a photo — the phone read the text, so check the amounts, servings and steps."
+                : "Added from a shared page — give the amounts, servings and steps a quick check."}{" "}
+              Tap Edit to fix anything.
             </p>
           )}
         {recipe.importedFrom?.url &&
