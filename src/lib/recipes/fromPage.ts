@@ -33,7 +33,10 @@ const ENTITIES: Record<string, string> = {
 export function decodeEntities(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z0-9]+);/gi, (m, e: string) => {
     if (e[0] === "#") {
-      const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      const code =
+        e[1] === "x" || e[1] === "X"
+          ? parseInt(e.slice(2), 16)
+          : parseInt(e.slice(1), 10);
       return Number.isFinite(code) ? String.fromCodePoint(code) : m;
     }
     return ENTITIES[e.toLowerCase()] ?? m;
@@ -92,7 +95,8 @@ function stepsFrom(v: unknown, section = ""): string[] {
       .map((s) => s.trim())
       .filter(Boolean);
   }
-  if (!Array.isArray(v)) return v && typeof v === "object" ? stepsFrom([v], section) : [];
+  if (!Array.isArray(v))
+    return v && typeof v === "object" ? stepsFrom([v], section) : [];
   const out: string[] = [];
   for (const item of v) {
     if (typeof item === "string") out.push(...stepsFrom(item));
@@ -101,7 +105,11 @@ function stepsFrom(v: unknown, section = ""): string[] {
       const t = String(o["@type"] ?? "");
       if (t === "HowToSection" || o.itemListElement) {
         const name = clean(o.name);
-        out.push(...stepsFrom(o.itemListElement, name).map((s, i) => (i === 0 && name ? `${name}: ${s}` : s)));
+        out.push(
+          ...stepsFrom(o.itemListElement, name).map((s, i) =>
+            i === 0 && name ? `${name}: ${s}` : s,
+          ),
+        );
       } else {
         const text = clean(o.text ?? o.name);
         if (text) out.push(text);
@@ -112,7 +120,11 @@ function stepsFrom(v: unknown, section = ""): string[] {
 }
 
 export function recipeFromJsonLd(html: string, url = ""): Recipe | null {
-  const blocks = [...html.matchAll(/<script[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)];
+  const blocks = [
+    ...html.matchAll(
+      /<script[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ];
   for (const b of blocks) {
     let data: unknown;
     try {
@@ -123,14 +135,39 @@ export function recipeFromJsonLd(html: string, url = ""): Recipe | null {
     for (const o of walk(data)) {
       if (!isRecipe(o)) continue;
       const ingredients: [number, string, string, string?][] = [];
-      for (const line of Array.isArray(o.recipeIngredient) ? o.recipeIngredient : Array.isArray(o.ingredients) ? o.ingredients : []) {
-        const p = parseIngredient(clean(line));
-        if (p) ingredients.push(p.note ? [p.qty, p.unit, p.name, p.note] : [p.qty, p.unit, p.name]);
+      let section = "";
+      for (const line of Array.isArray(o.recipeIngredient)
+        ? o.recipeIngredient
+        : Array.isArray(o.ingredients)
+          ? o.ingredients
+          : []) {
+        const text = clean(line);
+        // "For the sauce:" is a heading for the lines under it, not an ingredient
+        if (/:$/.test(text) && !/^\d/.test(text)) {
+          section = text
+            .replace(/:$/, "")
+            .replace(/^for\s+(the\s+)?/i, "")
+            .trim();
+          continue;
+        }
+        const p = parseIngredient(text);
+        if (!p) continue;
+        const note = [p.note, section && `for the ${section.toLowerCase()}`]
+          .filter(Boolean)
+          .join("; ");
+        ingredients.push(
+          note ? [p.qty, p.unit, p.name, note] : [p.qty, p.unit, p.name],
+        );
       }
       if (!ingredients.length) continue;
       const prep = isoMinutes(o.prepTime);
       const total = isoMinutes(o.totalTime) || prep + isoMinutes(o.cookTime);
-      const pageUrl = url || (typeof o.url === "string" ? o.url : "") || (typeof o["@id"] === "string" && /^https?:/.test(o["@id"] as string) ? (o["@id"] as string).split("#")[0]! : "");
+      const pageUrl =
+        url ||
+        (typeof o.url === "string" ? o.url : "") ||
+        (typeof o["@id"] === "string" && /^https?:/.test(o["@id"] as string)
+          ? (o["@id"] as string).split("#")[0]!
+          : "");
       return buildCard({
         title: clean(o.name) || "Shared recipe",
         servings: servingsFrom(o.recipeYield),
@@ -151,7 +188,10 @@ export function recipeFromJsonLd(html: string, url = ""): Recipe | null {
 export function pageText(html: string): string {
   return decodeEntities(
     html
-      .replace(/<(script|style|noscript|svg|nav|header|footer|form)[\s\S]*?<\/\1>/gi, " ")
+      .replace(
+        /<(script|style|noscript|svg|nav|header|footer|form)[\s\S]*?<\/\1>/gi,
+        " ",
+      )
       .replace(/<\/(p|div|li|h[1-6]|tr|section|article)>|<br\s*\/?>/gi, "\n")
       .replace(/<[^>]+>/g, " "),
   )
@@ -162,26 +202,39 @@ export function pageText(html: string): string {
 }
 
 function pageUrl(html: string): string {
-  const m = html.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i) ?? html.match(/<meta[^>]+property=["']og:url["'][^>]*content=["']([^"']+)["']/i);
+  const m =
+    html.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i) ??
+    html.match(
+      /<meta[^>]+property=["']og:url["'][^>]*content=["']([^"']+)["']/i,
+    );
   return m && /^https?:\/\//i.test(m[1]!) ? decodeEntities(m[1]!) : "";
 }
 
 /** The recipe's name from the page's markup: the recipe card's name, then og:title, the first <h1>, <title>. */
 export function pageTitle(html: string): string {
   const pick = [
-    html.match(/<[^>]+class=["'][^"']*recipe-(?:name|title)[^"']*["'][^>]*>([\s\S]*?)<\/(?:h\d|div|span|p)>/i)?.[1],
-    html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i)?.[1],
+    html.match(
+      /<[^>]+class=["'][^"']*recipe-(?:name|title)[^"']*["'][^>]*>([\s\S]*?)<\/(?:h\d|div|span|p)>/i,
+    )?.[1],
+    html.match(
+      /<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+    )?.[1],
     html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1],
     html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.split(/\s[|–—-]\s/)[0],
   ];
   for (const p of pick) {
-    const t = clean(p).replace(/\s*recipe$/i, "").trim();
+    const t = clean(p)
+      .replace(/\s*recipe$/i, "")
+      .trim();
     if (t && t.split(" ").length <= 12) return t;
   }
   return "";
 }
 
-export type SharedResult = { kind: "recipe"; recipe: Recipe; warnings: string[] } | { kind: "link-only"; url: string } | { kind: "nothing" };
+export type SharedResult =
+  | { kind: "recipe"; recipe: Recipe; warnings: string[] }
+  | { kind: "link-only"; url: string }
+  | { kind: "nothing" };
 
 /**
  * Whatever is on the clipboard: a whole page (HTML), the page's text, or just a link.
@@ -191,15 +244,30 @@ export function readShared(html: string, text: string): SharedResult {
   const h = html.trim();
   const t = text.trim();
   // a whole web page as text (the Shortcut may hand over the page source as plain text)
-  const source = /<html|<script|<body/i.test(h) ? h : /<html|<script|<body/i.test(t) ? t : h;
+  const source = /<html|<script|<body/i.test(h)
+    ? h
+    : /<html|<script|<body/i.test(t)
+      ? t
+      : h;
   if (source) {
     const url = pageUrl(source);
     const fromLd = recipeFromJsonLd(source, url);
     if (fromLd) return { kind: "recipe", recipe: fromLd, warnings: [] };
     const body = pageText(source);
     try {
-      const { recipe, warnings } = parseRecipeText(body, url, pageTitle(source));
-      return { kind: "recipe", recipe: { ...recipe, importedFrom: { ...recipe.importedFrom!, by: "share" } }, warnings };
+      const { recipe, warnings } = parseRecipeText(
+        body,
+        url,
+        pageTitle(source),
+      );
+      return {
+        kind: "recipe",
+        recipe: {
+          ...recipe,
+          importedFrom: { ...recipe.importedFrom!, by: "share" },
+        },
+        warnings,
+      };
     } catch {
       /* fall through to the text version */
     }
@@ -208,7 +276,14 @@ export function readShared(html: string, text: string): SharedResult {
   if (t) {
     try {
       const { recipe, warnings } = parseRecipeText(t);
-      return { kind: "recipe", recipe: { ...recipe, importedFrom: { ...recipe.importedFrom!, by: "share" } }, warnings };
+      return {
+        kind: "recipe",
+        recipe: {
+          ...recipe,
+          importedFrom: { ...recipe.importedFrom!, by: "share" },
+        },
+        warnings,
+      };
     } catch {
       return { kind: "nothing" };
     }

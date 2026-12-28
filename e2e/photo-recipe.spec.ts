@@ -41,3 +41,21 @@ test("nothing copied yet shows how to copy text from a photo", async ({ page }) 
   await expect(help.getByText("Copy All")).toBeVisible();
   await expect(help.getByText("Extract Text from Image")).toBeVisible();
 });
+
+test("the Recipe scanner's copy is saved exactly in one tap", async ({ page }) => {
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: "Grandma's Meatloaf",
+    recipeIngredient: ["2 lb ground beef", "For the glaze:", "1/2 cup ketchup"],
+    recipeInstructions: [{ "@type": "HowToStep", text: "Heat the oven to 350°F." }, { "@type": "HowToStep", text: "Bake 1 hour." }],
+    recipeYield: "8 servings",
+  };
+  const copied = `<html><body><script type="application/ld+json">${JSON.stringify(ld)}</script></body></html>`;
+  await page.goto("/stann/recipes");
+  await page.evaluate((t) => navigator.clipboard.writeText(t), copied);
+  await page.getByRole("button", { name: "📷 Add a recipe from a photo" }).click();
+  await expect(page.getByRole("heading", { name: "Grandma's Meatloaf" })).toBeVisible();
+  await expect(page.getByText(/base yield 8 ×/)).toBeVisible();
+  await expect(page.getByRole("region", { name: /^Ingredients/ })).toContainText("(for the glaze)");
+});

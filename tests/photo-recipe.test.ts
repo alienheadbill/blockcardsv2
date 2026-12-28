@@ -64,3 +64,33 @@ describe("recipes from a photo", () => {
     expect(joinWrapped(["2 cups broth,", "low sodium", "1 tsp salt"], true)).toEqual(["2 cups broth, low sodium", "1 tsp salt"]);
   });
 });
+
+describe("the Recipe scanner's copy (Claude reads the photo)", () => {
+  it("is read exactly, sections and all", () => {
+    // exactly what the scanner page copies: a schema.org Recipe, "<" escaped
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "Recipe",
+      name: "Grandma's Meatloaf",
+      recipeIngredient: ["2 lb ground beef", "1 cup breadcrumbs", "2 eggs", "salt, to taste", "For the glaze:", "1/2 cup ketchup", "2 tbsp brown sugar"],
+      recipeInstructions: [{ "@type": "HowToStep", text: "Heat the oven to 350°F." }, { "@type": "HowToStep", text: "Mix the beef, crumbs and eggs." }, { "@type": "HowToStep", text: "Bake 1 hour, to 160°F inside." }],
+      recipeYield: "8 servings",
+      prepTime: "PT15M",
+      totalTime: "PT75M",
+    };
+    const copied = `<html><body><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></body></html>`;
+    const r = readShared("", copied);
+    expect(r.kind).toBe("recipe");
+    if (r.kind !== "recipe") return;
+    expect(r.recipe).toMatchObject({ name: "Grandma's Meatloaf", yieldPortions: 8, activeMinutes: 15, totalMinutes: 75 });
+    expect(r.recipe.ingredients.map((i) => [i.qty, i.unit, i.name, i.note ?? ""])).toEqual([
+      [2, "lb", "ground beef", ""],
+      [1, "cup", "breadcrumbs", ""],
+      [2, "each", "eggs", ""],
+      [1, "pinch", "salt", "to taste"],
+      [0.5, "cup", "ketchup", "for the glaze"],
+      [2, "tbsp", "brown sugar", "for the glaze"],
+    ]);
+    expect(r.recipe.steps).toEqual(["Heat the oven to 350°F.", "Mix the beef, crumbs and eggs.", "Bake 1 hour, to 160°F inside."]);
+  });
+});
