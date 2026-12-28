@@ -267,9 +267,29 @@ export function PhotoRecipeButton({
           </div>
         )}
         <div className="space-y-4 text-base">
+          <div className="rounded-xl border-2 border-accent bg-accent-soft/50 p-3">
+            <h3 className="font-extrabold">
+              Easiest: your Recipe scanner (uses your Claude plan)
+            </h3>
+            <ol className="mt-1 list-decimal space-y-1 pl-5">
+              <li>
+                Open your <strong>Recipe scanner</strong> in the Claude app (or
+                claude.ai) and tap <strong>📷 Take a picture</strong>.
+              </li>
+              <li>
+                Claude reads it into a card (steps rewritten one action each).
+                Tap <strong>📋 Copy for Blockcards</strong>.
+              </li>
+              <li>
+                Come back here → <strong>📷 Add a recipe from a photo</strong>.
+                Done.
+              </li>
+            </ol>
+          </div>
           <p>
-            Your iPhone can read the words in a photo by itself — free, nothing
-            to install. Copy them, then one tap here saves the recipe.
+            No Claude? Your iPhone can read the words in a photo by itself —
+            free, nothing to install. Copy them, then one tap here saves the
+            recipe.
           </p>
           <div>
             <h3 className="font-extrabold">Take a new picture</h3>

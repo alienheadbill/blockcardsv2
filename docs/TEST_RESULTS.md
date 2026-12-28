@@ -4,6 +4,10 @@ All runs below were executed in this repository's cloud dev container (Linux, No
 Playwright's iPhone 13 profile). **No WebKit (Safari) engine is available here**, so nothing below is a real
 Safari run — see "Not tested".
 
+## 2026-12-28 — Recipe scanner handoff
+
+Unit **154 passed** (new: the scanner's copied schema.org Recipe — with "<" escaped and a "For the glaze:" section — is read exactly: 6 ingredients with section notes, steps, servings, times). E2E 30 passed + 1 static-only skipped; static **31 passed** (new: scanner copy on the clipboard → one tap → saved with yield 8 and the glaze section). The scanner page itself (Claude reading a photo) runs in claude.ai and was not run here.
+
 ## 2026-12-28 — Recipe from a photo
 
 Unit **153 passed** (new: a made-up recipe card as Live Text copies it — lines broken at the card's edge, "1⁄2" with a fraction slash, unnumbered directions — gives name, servings, times, 6 ingredients with "Italian / sausage" and "marinara / sauce" rejoined, 7 house-style steps; joining rules keep one-line steps and "salt and pepper" separate). E2E 29 passed + 1 static-only skipped; static **30 passed** (new: photo text on the clipboard → one tap → saved with the photo note, no outside requests; nothing copied → how-to). **Not tested:** a real iPhone photo / Live Text.

@@ -61,6 +61,11 @@ phone): in the **Camera**, point at the recipe → tap the Live Text button → 
 check it. Optional one-tap Shortcut: Take Photo → Extract Text from Image → Copy to Clipboard. Lines the photo broke
 at the edge of the card are joined back together. Printed recipes work best; Android: Google Lens → Copy text.
 
+**With a Claude plan:** a private "Recipe scanner" page in the owner's claude.ai account (made with Claude; it asks
+Claude on the viewer's own plan — no API key, about one chat message per scan) takes the photo, has Claude read
+it — handwriting too — and rewrite the steps one action each, and **📋 Copy for Blockcards** copies it as a
+schema.org Recipe, which **📷 Add a recipe from a photo** reads exactly (sections like "For the glaze:" included).
+
 ## Typing your own recipe
 
 Recipes → **+ New**. Write ingredients the way you'd write them on paper — "2.5 lb cooked chicken (diced)",
