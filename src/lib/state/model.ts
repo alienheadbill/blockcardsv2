@@ -18,7 +18,7 @@ import { DEFAULT_CHECKLIST, NO_RULES, type ChecklistItem, type ReadinessRecord, 
 import { defaultProfiles, PROFILE_PRESETS, profileFromPreset, type Profile } from "../profiles";
 import type { WorkspaceId } from "../workspaces";
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export interface AuditEvent {
   id: string;
@@ -359,6 +359,12 @@ export function migrate(raw: any): any {
     const st = raw.workspaces?.stann;
     if (st) st.ordering ??= structuredClone(DEFAULT_ORDERING);
     raw.schemaVersion = 7;
+  }
+  if (raw.schemaVersion === 7) {
+    // Mon/Wed/Fri turned out to be the delivery days; orders go in the day before.
+    const o = raw.workspaces?.stann?.ordering;
+    if (o) o.leadDays ??= 1;
+    raw.schemaVersion = 8;
   }
   return raw;
 }

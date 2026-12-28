@@ -2,7 +2,7 @@
 import * as O from "@/lib/ordering";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { addDays, formatLong, formatShort, localToday, type ISODate } from "@/lib/dates";
+import { addDays, dayName, formatLong, formatShort, localToday, type ISODate } from "@/lib/dates";
 import { MEAL_LABELS, MEAL_SERVICES, isEntree, type MealService } from "@/lib/menu/types";
 import * as P from "@/lib/prep";
 import type { AppState } from "@/lib/state/model";
@@ -54,6 +54,7 @@ export function TodayDashboard() {
   const state = useAppState((s) => s);
   const d = state.workspaces.stann;
   const today = localToday();
+  const orderFor = O.deliveryOrderedOn(today, d.ordering.days, d.ordering.leadDays ?? 1);
   const profile = useProfile("stann");
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -84,10 +85,10 @@ export function TodayDashboard() {
         )
       )}
 
-      {O.isOrderDay(today, d.ordering.days) && !d.ordering.orders.some((o) => o.date === today) && (
+      {orderFor && !d.ordering.orders.some((o) => o.date === orderFor) && (
         <Link href="/stann/order" className="flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 border-accent bg-accent-soft/60 px-4 font-extrabold">
           <span>
-            🛒 {d.ordering.vendor} order day
+            🛒 Order today for {dayName(orderFor).slice(0, 3)}&apos;s {d.ordering.vendor} delivery
             <span className="block text-sm font-semibold text-muted">
               {d.ordering.items.length ? "Count and send the order" : "Set up your order list"}
             </span>

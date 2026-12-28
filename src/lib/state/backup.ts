@@ -75,6 +75,7 @@ export const workspaceSchemas = {
     ordering: z.looseObject({
       vendor: z.string(),
       days: arr(z.number().int().min(0).max(6)),
+      leadDays: z.number().int().min(0).max(6).optional(),
       items: arr(z.looseObject({ id: z.string(), name: z.string(), par: z.number().min(0), unit: z.string(), onHand: z.number().min(0).nullable() })),
       orders: arr(z.looseObject({ id: z.string(), date: iso, lines: arr(z.looseObject({ itemId: z.string(), name: z.string(), qty: z.number() })) })),
     }),

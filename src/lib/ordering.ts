@@ -1,13 +1,20 @@
 /**
  * St. Ann's supplier ordering (US Foods by default): an inventory list with pars,
- * a count on order days (Mon / Wed / Fri by default), and the order that comes out of it.
+ * a count before each delivery (deliveries Mon / Wed / Fri, ordered the day before by
+ * default), and the order that comes out of it.
  * Everything stays on the phone; the order is copied or downloaded and placed in the
  * supplier's own site/app by the cook — the app never talks to US Foods.
  */
 import { addDays, dayOfWeek, type ISODate } from "./dates";
 import { newId, nowISO } from "./ids";
 
-export const STORAGE_AREAS = ["Freezer", "Cooler", "Dry", "Paper & chemicals", "Other"] as const;
+export const STORAGE_AREAS = [
+  "Freezer",
+  "Cooler",
+  "Dry",
+  "Paper & chemicals",
+  "Other",
+] as const;
 
 export interface OrderItem {
   id: string;
@@ -44,7 +51,7 @@ export interface OrderLine {
 
 export interface PlacedOrder {
   id: string;
-  /** The order day it was placed for. */
+  /** The delivery it was ordered for. */
   date: ISODate;
   vendor: string;
   lines: OrderLine[];
@@ -54,21 +61,36 @@ export interface PlacedOrder {
 
 export interface OrderingData {
   vendor: string;
-  /** Order days, 0 = Sunday … 6 = Saturday. */
+  /** Delivery (truck) days, 0 = Sunday … 6 = Saturday. */
   days: number[];
+  /** How many days before a delivery the order has to go in (0 = same day). */
+  leadDays: number;
   items: OrderItem[];
   orders: PlacedOrder[];
 }
 
-export const DEFAULT_ORDERING: OrderingData = { vendor: "US Foods", days: [1, 3, 5], items: [], orders: [] };
+export const DEFAULT_ORDERING: OrderingData = {
+  vendor: "US Foods",
+  days: [1, 3, 5],
+  leadDays: 1,
+  items: [],
+  orders: [],
+};
 
-export function createOrderItem(input: Partial<OrderItem> & { name: string }): OrderItem {
+export function createOrderItem(
+  input: Partial<OrderItem> & { name: string },
+): OrderItem {
   const name = input.name.trim();
   if (!name) throw new Error("Item name is required");
   const par = Number(input.par ?? 0);
-  if (!Number.isFinite(par) || par < 0) throw new Error("Par must be 0 or more");
-  const weekendPar = input.weekendPar == null || (input.weekendPar as unknown) === "" ? null : Number(input.weekendPar);
-  if (weekendPar != null && (!Number.isFinite(weekendPar) || weekendPar < 0)) throw new Error("Friday par must be 0 or more");
+  if (!Number.isFinite(par) || par < 0)
+    throw new Error("Par must be 0 or more");
+  const weekendPar =
+    input.weekendPar == null || (input.weekendPar as unknown) === ""
+      ? null
+      : Number(input.weekendPar);
+  if (weekendPar != null && (!Number.isFinite(weekendPar) || weekendPar < 0))
+    throw new Error("Friday par must be 0 or more");
   return {
     id: input.id ?? newId("oi"),
     name,
@@ -85,41 +107,67 @@ export function createOrderItem(input: Partial<OrderItem> & { name: string }): O
   };
 }
 
-/** The order day on or after `from` (today if today is an order day). */
-export function nextOrderDay(from: ISODate, days: number[]): ISODate | null {
+/**
+ * The next delivery you can still order for, and the day the order is due
+ * (e.g. Monday's truck → order by Sunday). Today counts if today is the order day.
+ */
+export function nextDelivery(
+  from: ISODate,
+  days: number[],
+  leadDays: number,
+): { delivery: ISODate; orderBy: ISODate } | null {
   if (!days.length) return null;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 14 + leadDays; i++) {
     const d = addDays(from, i);
-    if (days.includes(dayOfWeek(d))) return d;
+    if (days.includes(dayOfWeek(d)) && addDays(d, -leadDays) >= from)
+      return { delivery: d, orderBy: addDays(d, -leadDays) };
   }
   return null;
 }
 
-export function isOrderDay(date: ISODate, days: number[]) {
-  return days.includes(dayOfWeek(date));
+/** The delivery an order placed on `date` is for, if `date` is an order day. */
+export function deliveryOrderedOn(
+  date: ISODate,
+  days: number[],
+  leadDays: number,
+): ISODate | null {
+  const d = addDays(date, leadDays);
+  return days.includes(dayOfWeek(d)) ? d : null;
 }
 
 /** Is `date` the last order day before a longer gap (e.g. Friday → Monday)? */
 export function beforeLongGap(date: ISODate, days: number[]): boolean {
   if (!days.length) return false;
   const sorted = [...days].sort();
-  const gaps = sorted.map((d, i) => ((sorted[(i + 1) % sorted.length]! - d + 7) % 7 || 7));
+  const gaps = sorted.map(
+    (d, i) => (sorted[(i + 1) % sorted.length]! - d + 7) % 7 || 7,
+  );
   const longest = Math.max(...gaps);
   const idx = sorted.indexOf(dayOfWeek(date));
   return idx >= 0 && gaps[idx] === longest && Math.min(...gaps) !== longest;
 }
 
 export function parFor(item: OrderItem, date: ISODate, days: number[]): number {
-  return item.weekendPar != null && beforeLongGap(date, days) ? item.weekendPar : item.par;
+  return item.weekendPar != null && beforeLongGap(date, days)
+    ? item.weekendPar
+    : item.par;
 }
 
 /** Suggested order: enough to get back up to par, rounded up to whole units. */
-export function suggestedQty(item: OrderItem, date: ISODate, days: number[]): number {
+export function suggestedQty(
+  item: OrderItem,
+  date: ISODate,
+  days: number[],
+): number {
   if (item.onHand == null) return 0;
   return Math.max(0, Math.ceil(parFor(item, date, days) - item.onHand - 1e-9));
 }
 
-export function orderQty(item: OrderItem, date: ISODate, days: number[]): number {
+export function orderQty(
+  item: OrderItem,
+  date: ISODate,
+  days: number[],
+): number {
   return item.orderOverride ?? suggestedQty(item, date, days);
 }
 
@@ -139,10 +187,24 @@ export function orderLines(data: OrderingData, date: ISODate): OrderLine[] {
 }
 
 /** Plain text for typing into the supplier's site, or texting to whoever places the order. */
-export function orderText(vendor: string, date: ISODate, lines: OrderLine[], dateLabel: string): string {
-  const head = `${vendor} order — ${dateLabel}`;
-  const body = lines.map((l) => `${l.qty} ${l.unit}${l.qty === 1 ? "" : l.unit.endsWith("s") ? "" : "s"}  ${l.name}${l.pack ? ` (${l.pack})` : ""}${l.productNumber ? `  #${l.productNumber}` : ""}`);
-  return [head, "", ...body, "", `${lines.length} item${lines.length === 1 ? "" : "s"}`].join("\n");
+export function orderText(
+  vendor: string,
+  date: ISODate,
+  lines: OrderLine[],
+  dateLabel: string,
+): string {
+  const head = `${vendor} order — for ${dateLabel} delivery`;
+  const body = lines.map(
+    (l) =>
+      `${l.qty} ${l.unit}${l.qty === 1 ? "" : l.unit.endsWith("s") ? "" : "s"}  ${l.name}${l.pack ? ` (${l.pack})` : ""}${l.productNumber ? `  #${l.productNumber}` : ""}`,
+  );
+  return [
+    head,
+    "",
+    ...body,
+    "",
+    `${lines.length} item${lines.length === 1 ? "" : "s"}`,
+  ].join("\n");
 }
 
 /**
@@ -150,13 +212,20 @@ export function orderText(vendor: string, date: ISODate, lines: OrderLine[], dat
  * Columns are found by their headings: product number, description/name, pack/size, unit,
  * storage/area, par. Rows without a name are skipped.
  */
-export function parseItemList(text: string): { items: Partial<OrderItem>[]; skipped: number } {
+export function parseItemList(text: string): {
+  items: Partial<OrderItem>[];
+  skipped: number;
+} {
   const rows = splitRows(text.replace(/^\uFEFF/, ""));
   if (!rows.length) return { items: [], skipped: 0 };
   const header = rows[0]!.map((h) => h.toLowerCase().replace(/[^a-z#]/g, ""));
-  const find = (...pats: RegExp[]) => header.findIndex((h) => pats.some((p) => p.test(h)));
+  const find = (...pats: RegExp[]) =>
+    header.findIndex((h) => pats.some((p) => p.test(h)));
   let col = {
-    num: find(/^(product|item|prod)(number|no|#|num)?#?$/, /productnumber|itemnumber|sku|^#$|productid|itemno|prodno/),
+    num: find(
+      /^(product|item|prod)(number|no|#|num)?#?$/,
+      /productnumber|itemnumber|sku|^#$|productid|itemno|prodno/,
+    ),
     name: find(/description|productname|itemname|^name$|^item$|^product$/),
     pack: find(/pack|size/),
     unit: find(/^unit$|uom|unitofmeasure|^each/),

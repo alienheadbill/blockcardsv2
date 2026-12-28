@@ -175,9 +175,10 @@ iOS 18.4+, Safari 16.4+; the header says whether it's working). **Done** leaves 
 
 ## Ordering (US Foods)
 
-The **Order** tab keeps St. Ann's supplier order list and does the order count. Order days are **Mon / Wed / Fri**
-(change them under Items → Supplier & order days); on an order day **Today** shows a reminder until the order is
-marked as ordered.
+The **Order** tab keeps St. Ann's supplier order list and does the order count. Deliveries come **Mon / Wed / Fri**
+and the order goes in **the day before** (Sun / Tue / Thu) — change either under Items → Supplier & deliveries. The
+top of the tab shows the next delivery and when its order is due; on an order day **Today** shows "Order today for
+Wed's US Foods delivery" until it's marked as ordered.
 
 - **Items**: name, product # and pack (optional), what you count in (case, each, bag…), where it's stored (Freezer,
   Cooler, Dry, Paper & chemicals), **par** (what to have on hand after a delivery) and an optional **Friday par**
@@ -185,7 +186,7 @@ marked as ordered.
   from a spreadsheet, or one name per line — columns are found by their headings; duplicates are skipped), or
   start from a sample list.
 - **Count & order**: grouped by storage area. Type what's on hand (½ cases are fine); the order is what gets you
-  back to par, rounded up (Friday uses the Friday par). − / + changes it; "Changed from 2 · Undo".
+  back to par, rounded up (Friday's delivery uses the Friday par). − / + changes it; "Changed from 2 · Undo".
 - **Review order** → **Copy order** (text to type into the US Foods app or text to someone), **Spreadsheet** (CSV
   with product #s) → **Mark as ordered**. **Past orders** keeps each order.
 

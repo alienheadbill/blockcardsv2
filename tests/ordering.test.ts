@@ -6,14 +6,19 @@ import * as ops from "@/lib/state/ops";
 
 const MWF = [1, 3, 5];
 // Mon 12/28/2026, Wed 12/30, Fri 1/1/2027, Sat 1/2
-describe("order days", () => {
-  it("finds the next order day and knows Friday covers the weekend", () => {
-    expect(O.nextOrderDay("2026-12-28", MWF)).toBe("2026-12-28"); // Monday: today
-    expect(O.nextOrderDay("2026-12-29", MWF)).toBe("2026-12-30"); // Tue → Wed
-    expect(O.nextOrderDay("2027-01-02", MWF)).toBe("2027-01-04"); // Sat → Mon
-    expect(O.beforeLongGap("2027-01-01", MWF)).toBe(true); // Friday
-    expect(O.beforeLongGap("2026-12-30", MWF)).toBe(false); // Wednesday
-    expect(O.beforeLongGap("2026-12-29", [0, 1, 2, 3, 4, 5, 6])).toBe(false); // every day: no long gap
+// deliveries Mon / Wed / Fri, ordered the day before. Mon 12/28/2026, Tue 12/29, Wed 12/30, Thu 12/31, Fri 1/1/2027
+describe("delivery days", () => {
+  it("finds the next delivery you can still order for and when the order is due", () => {
+    expect(O.nextDelivery("2026-12-28", MWF, 1)).toEqual({ delivery: "2026-12-30", orderBy: "2026-12-29" }); // Mon: too late for today's truck
+    expect(O.nextDelivery("2026-12-29", MWF, 1)).toEqual({ delivery: "2026-12-30", orderBy: "2026-12-29" }); // Tue: order today
+    expect(O.nextDelivery("2027-01-02", MWF, 1)).toEqual({ delivery: "2027-01-04", orderBy: "2027-01-03" }); // Sat → order Sun for Mon
+    expect(O.nextDelivery("2026-12-28", MWF, 0)).toEqual({ delivery: "2026-12-28", orderBy: "2026-12-28" }); // same-day ordering
+    expect(O.nextDelivery("2026-12-28", MWF, 2)).toEqual({ delivery: "2026-12-30", orderBy: "2026-12-28" }); // 2 days ahead: Mon for Wed
+    expect(O.deliveryOrderedOn("2026-12-31", MWF, 1)).toBe("2027-01-01"); // Thursday's order is for Friday
+    expect(O.deliveryOrderedOn("2026-12-28", MWF, 1)).toBeNull(); // nothing to order on Monday
+    expect(O.beforeLongGap("2027-01-01", MWF)).toBe(true); // Friday's delivery covers the weekend
+    expect(O.beforeLongGap("2026-12-30", MWF)).toBe(false);
+    expect(O.beforeLongGap("2026-12-29", [0, 1, 2, 3, 4, 5, 6])).toBe(false);
   });
 });
 
@@ -38,7 +43,7 @@ describe("how much to order", () => {
     s = ops.setOrderOverride(s, milk!.id, 1); // one extra milk this time
     lines = O.orderLines(s.workspaces.stann.ordering, "2026-12-28");
     expect(lines.map((l) => [l.name, l.qty])).toEqual([["Ground beef", 3], ["Milk 1%", 1]]);
-    expect(O.orderText("US Foods", "2026-12-28", lines, "Mon, Dec 28")).toBe("US Foods order — Mon, Dec 28\n\n3 cases  Ground beef (4/5 lb)  #1234567\n1 case  Milk 1% (4/1 gal)\n\n2 items");
+    expect(O.orderText("US Foods", "2026-12-28", lines, "Mon, Dec 28")).toBe("US Foods order — for Mon, Dec 28 delivery\n\n3 cases  Ground beef (4/5 lb)  #1234567\n1 case  Milk 1% (4/1 gal)\n\n2 items");
     s = ops.placeOrder(s, "2026-12-28");
     const o = s.workspaces.stann.ordering;
     expect(o.orders).toHaveLength(1);
@@ -80,11 +85,17 @@ describe("importing an order guide", () => {
 });
 
 describe("saved data", () => {
+  it("data saved before the delivery-day change gets 'order the day before'", () => {
+    const st = initialState() as unknown as { schemaVersion: number; workspaces: { stann: { ordering: Record<string, unknown> } } };
+    delete st.workspaces.stann.ordering.leadDays;
+    st.schemaVersion = 7;
+    expect(migrate(st).workspaces.stann.ordering.leadDays).toBe(1);
+  });
   it("older saved data gets an empty order list with Mon/Wed/Fri", () => {
     const old = initialState() as unknown as { schemaVersion: number; workspaces: { stann: Record<string, unknown> } };
     delete old.workspaces.stann.ordering;
     old.schemaVersion = 6;
-    expect(migrate(old).workspaces.stann.ordering).toEqual({ vendor: "US Foods", days: [1, 3, 5], items: [], orders: [] });
+    expect(migrate(old).workspaces.stann.ordering).toEqual({ vendor: "US Foods", days: [1, 3, 5], leadDays: 1, items: [], orders: [] });
   });
   it("backups keep the order list", () => {
     const s = ops.saveOrderItem(initialState(), { name: "Eggs", par: 2 });

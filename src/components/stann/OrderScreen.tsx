@@ -43,40 +43,34 @@ const plural = (n: number, unit: string) =>
 const num = (s: string) =>
   s.trim() === "" ? null : Number(s.replace(",", "."));
 
-/** St. Ann's: inventory list, count on order days (Mon/Wed/Fri), and the US Foods order. */
+/** St. Ann's: inventory list, count before each delivery (Mon/Wed/Fri), and the US Foods order. */
 export function OrderScreen() {
   const data = useAppState((s) => s.workspaces.stann.ordering);
   const today = localToday();
-  const orderDay = O.nextOrderDay(today, data.days) ?? today;
+  const lead = data.leadDays ?? 1;
+  const next = O.nextDelivery(today, data.days, lead);
+  const orderDay = next?.delivery ?? today; // the count and order are for this delivery
   const [tab, setTab] = useState<Tab>("count");
   const placed = data.orders.find((o) => o.date === orderDay);
-  const dayLabel =
-    orderDay === today
-      ? `Today · ${formatShort(orderDay)}`
-      : formatShort(orderDay);
+  const dayLabel = formatShort(orderDay);
+  const due = next ? (next.orderBy === today ? `today (${formatShort(today)})` : formatShort(next.orderBy)) : "";
 
   return (
     <div className="space-y-3">
-      <section
-        className="rounded-2xl bg-primary p-4 text-primary-ink"
-        aria-label="Next order"
-      >
+      <section className="rounded-2xl bg-primary p-4 text-primary-ink" aria-label="Next delivery">
         <p className="text-sm font-semibold opacity-90">
-          🛒 {data.vendor} · orders{" "}
-          {data.days.map((d) => DAY_NAMES[d]!.slice(0, 3)).join(" / ")}
+          🚚 {data.vendor} · deliveries {data.days.map((d) => DAY_NAMES[d]!.slice(0, 3)).join(" / ")}
         </p>
-        <h1 className="text-2xl font-extrabold">Next order: {dayLabel}</h1>
+        <h1 className="text-2xl font-extrabold">Next delivery: {dayLabel}</h1>
         {placed ? (
-          <p className="mt-1 text-sm font-bold">
-            ✓ Ordered — {plural(placed.lines.length, "item")}
-          </p>
+          <p className="mt-1 font-bold">✓ Ordered — {plural(placed.lines.length, "item")}</p>
         ) : (
-          O.beforeLongGap(orderDay, data.days) && (
-            <p className="mt-1 text-sm font-semibold">
-              This order covers the weekend — Friday pars are used where you set
-              them.
-            </p>
-          )
+          <p className="mt-1 font-bold" data-testid="order-due">
+            🛒 Order {lead === 0 ? "the same day" : `by ${due}`}
+          </p>
+        )}
+        {!placed && O.beforeLongGap(orderDay, data.days) && (
+          <p className="mt-1 text-sm font-semibold">This delivery covers the weekend — Friday pars are used where you set them.</p>
         )}
       </section>
 
@@ -330,7 +324,7 @@ function ReviewSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={`${vendor} order · ${dayLabel}`}
+      title={`${vendor} order · ${dayLabel} delivery`}
     >
       {lines.length === 0 ? (
         <Empty>
@@ -700,48 +694,43 @@ function ImportSheet({
 function OrderSettings() {
   const data = useAppState((s) => s.workspaces.stann.ordering);
   const [vendor, setVendor] = useState(data.vendor);
+  const lead = data.leadDays ?? 1;
   return (
-    <Card title="Supplier & order days">
+    <Card title="Supplier & deliveries">
       <div className="space-y-3">
         <Field label="Supplier">
-          <input
-            className={inputCls}
-            value={vendor}
-            onChange={(e) => setVendor(e.target.value)}
-            onBlur={() =>
-              vendor !== data.vendor &&
-              act((s) => ops.setOrderSettings(s, { vendor }))
-            }
-          />
+          <input className={inputCls} value={vendor} onChange={(e) => setVendor(e.target.value)} onBlur={() => vendor !== data.vendor && act((s) => ops.setOrderSettings(s, { vendor }))} />
         </Field>
-        <div
-          role="group"
-          aria-label="Order days"
-          className="flex flex-wrap gap-1"
-        >
-          {DAY_NAMES.map((d, i) => {
-            const on = data.days.includes(i);
-            return (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={on}
-                onClick={() =>
-                  act((s) =>
-                    ops.setOrderSettings(s, {
-                      days: on
-                        ? data.days.filter((x) => x !== i)
-                        : [...data.days, i],
-                    }),
-                  )
-                }
-                className={`min-h-10 min-w-12 rounded-lg border-2 px-2 text-sm font-bold ${on ? "border-primary bg-primary text-primary-ink" : "border-line"}`}
-              >
-                {d.slice(0, 3)}
-              </button>
-            );
-          })}
+        <div>
+          <p className="mb-1 text-sm font-bold">Delivery days</p>
+          <div role="group" aria-label="Delivery days" className="flex flex-wrap gap-1">
+            {DAY_NAMES.map((d, i) => {
+              const on = data.days.includes(i);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => act((s) => ops.setOrderSettings(s, { days: on ? data.days.filter((x) => x !== i) : [...data.days, i] }))}
+                  className={`min-h-10 min-w-12 rounded-lg border-2 px-2 text-sm font-bold ${on ? "border-primary bg-primary text-primary-ink" : "border-line"}`}
+                >
+                  {d.slice(0, 3)}
+                </button>
+              );
+            })}
+          </div>
         </div>
+        <Field label="Order has to go in">
+          <select className={inputCls} value={lead} onChange={(e) => act((s) => ops.setOrderSettings(s, { leadDays: Number(e.target.value) }))}>
+            <option value={0}>the same day as the delivery</option>
+            <option value={1}>1 day before the delivery</option>
+            <option value={2}>2 days before the delivery</option>
+            <option value={3}>3 days before the delivery</option>
+          </select>
+        </Field>
+        <p className="text-sm text-muted">
+          So you order on {data.days.map((d) => DAY_NAMES[(d - lead + 7) % 7]!.slice(0, 3)).join(" / ")} for the {data.days.map((d) => DAY_NAMES[d]!.slice(0, 3)).join(" / ")} truck.
+        </p>
       </div>
     </Card>
   );

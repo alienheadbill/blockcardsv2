@@ -1,16 +1,17 @@
-/** St. Ann's: US Foods order list, count on an order day (Mon/Wed/Fri), review, copy, mark ordered. */
+/** St. Ann's: US Foods order list; deliveries Mon/Wed/Fri ordered the day before; count, review, copy, mark ordered. */
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ context, page }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.clock.setFixedTime(new Date(2026, 11, 28, 10, 0)); // Monday, Dec 28
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 10, 0)); // Tuesday, Dec 29 — order day for Wednesday's truck
 });
 
 test("import the list, count, order, copy and mark it ordered", async ({ page }) => {
   // Today reminds on order days
   await page.goto("/stann");
-  await page.getByRole("link", { name: /US Foods order day/ }).click();
-  await expect(page.getByRole("heading", { name: "Next order: Today · Mon, Dec 28" })).toBeVisible();
+  await page.getByRole("link", { name: /Order today for Wed's US Foods delivery/ }).click();
+  await expect(page.getByRole("heading", { name: "Next delivery: Wed, Dec 30" })).toBeVisible();
+  await expect(page.getByTestId("order-due")).toHaveText("🛒 Order by today (Tue, Dec 29)");
   await page.getByRole("button", { name: "Set up the item list" }).click();
 
   // import an order guide export
@@ -41,7 +42,7 @@ test("import the list, count, order, copy and mark it ordered", async ({ page })
   await expect(page.getByTestId("order-MILK 1%")).toHaveText("1");
   await expect(page.getByText("Changed from 0")).toBeVisible();
   await page.getByRole("textbox", { name: "On hand: Eggs" }).fill("2");
-  await expect(page.getByTestId("order-Eggs")).toHaveText("0"); // Monday par 2, not Friday's 3
+  await expect(page.getByTestId("order-Eggs")).toHaveText("0"); // Wednesday's truck: par 2, not Friday's 3
 
   // review → copy → mark ordered
   await page.getByRole("button", { name: "Review order · 2 items" }).click();
@@ -49,24 +50,24 @@ test("import the list, count, order, copy and mark it ordered", async ({ page })
   await expect(sheet.getByRole("list", { name: "Order lines" }).getByRole("listitem")).toHaveCount(2);
   await sheet.getByRole("button", { name: "📋 Copy order" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "US Foods order — Today · Mon, Dec 28\n\n3 cases  BEEF, GROUND 80/20 (4/5 LB)  #1234567\n1 case  MILK 1% (4/1 GA)  #7654321\n\n2 items",
+    "US Foods order — for Wed, Dec 30 delivery\n\n3 cases  BEEF, GROUND 80/20 (4/5 LB)  #1234567\n1 case  MILK 1% (4/1 GA)  #7654321\n\n2 items",
   );
   await sheet.getByRole("button", { name: "✓ Mark as ordered" }).click();
   await expect(page.getByText("✓ Ordered — 2 items")).toBeVisible();
 
   await page.getByRole("tab", { name: "Past orders" }).click();
-  await page.locator("summary", { hasText: "Mon, Dec 28" }).click();
+  await page.locator("summary", { hasText: "Wed, Dec 30" }).click();
   await expect(page.getByText("3 cases").first()).toBeVisible();
 
   // the Today reminder is gone once ordered; counts survive a reload
   await page.goto("/stann");
-  await expect(page.getByRole("link", { name: /US Foods order day/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Order today for/ })).toHaveCount(0);
   await page.goto("/stann/order");
   await expect(page.getByRole("textbox", { name: "On hand: BEEF, GROUND 80/20" })).toHaveValue("1.5");
 });
 
-test("Friday uses the weekend par; order days can be changed", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2027, 0, 1, 10, 0)); // Friday
+test("Friday's delivery uses the weekend par; delivery days can be changed", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 10, 0)); // Thursday — ordering for Friday
   await page.goto("/stann/order");
   await expect(page.getByText(/covers the weekend/)).toBeVisible();
   await page.getByRole("tab", { name: /Items/ }).click();
@@ -80,8 +81,12 @@ test("Friday uses the weekend par; order days can be changed", async ({ page }) 
   await page.getByRole("textbox", { name: "On hand: Eggs" }).fill("1");
   await expect(page.getByTestId("order-Eggs")).toHaveText("3"); // Friday par 4 − 1
 
-  // switch Friday off → next order is Monday
+  // no Friday truck → next delivery Monday, ordered Sunday
   await page.getByRole("tab", { name: /Items/ }).click();
-  await page.getByRole("group", { name: "Order days" }).getByRole("button", { name: "Fri" }).click();
-  await expect(page.getByRole("heading", { name: "Next order: Mon, Jan 4" })).toBeVisible();
+  await page.getByRole("group", { name: "Delivery days" }).getByRole("button", { name: "Fri" }).click();
+  await expect(page.getByRole("heading", { name: "Next delivery: Mon, Jan 4" })).toBeVisible();
+  await expect(page.getByTestId("order-due")).toHaveText("🛒 Order by Sun, Jan 3");
+  // orders due two days ahead instead
+  await page.getByRole("combobox", { name: "Order has to go in" }).selectOption("2");
+  await expect(page.getByText("So you order on Sat / Mon for the Mon / Wed truck.")).toBeVisible();
 });
